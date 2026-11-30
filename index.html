@@ -588,6 +588,59 @@ body.phone #touch .cl{min-width:0}
   #leader .ticker{margin:0 -14px;position:sticky;bottom:0}
   [data-act="full"]{display:none!important}
 }
+
+/* ---- no spill: short landscape phones, narrow 1v1, global guard ---- */
+html,body{max-width:100%;overflow-x:hidden}
+.side{overflow:hidden}
+.ticker{min-width:0;max-width:100vw;contain:inline-size}
+body.tight #fireTxt,body.tight #rivalTxt{display:none}
+body.tighter .fireCard,body.tighter .rivalCard{display:none!important}
+.screen{overflow-x:hidden}
+body.short #game{padding:8px 14px calc(8px + env(safe-area-inset-bottom));gap:6px}
+body.short .ghdr{min-height:40px}
+body.short .ghdr .brand .txt,body.short .ghdr .mid{display:none}
+body.short .phoneStats{display:flex;gap:18px;font-family:var(--mono);flex:1 1 auto;justify-content:center}
+body.short .phoneStats div{display:flex;flex-direction:column;gap:1px}
+body.short .phoneStats small{font-size:10px;letter-spacing:.14em;color:var(--dim)}
+body.short .phoneStats b{font-size:17px;line-height:1}
+body.short .firechip{display:inline-flex;padding:4px 8px;border-radius:12px;background:#FF3E8E;color:#1A0420;font-family:var(--display);font-size:11px}
+body.short .firechip[hidden]{display:none}
+body.short .gmain{gap:14px}
+body.short .side{gap:8px;overflow:hidden}
+body.short .side .card{padding:8px 10px;border-radius:12px}
+body.short .statsCard,body.short .rivalCard,body.short .fireCard,body.short .keysCard,body.short .feedWrap,body.short .side .hideP{display:none!important}
+body.short .minibox{height:52px;margin-top:4px}
+body.short .nextlist{gap:2px}
+body.short.touch #touch{position:absolute;left:14px;right:14px;bottom:calc(8px + env(safe-area-inset-bottom))}
+body.short.touch .side{padding-bottom:0}
+body.short .gesthint{display:none}
+#vs.compact{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+#vs.compact .vstop{gap:6px;min-height:44px}
+#vs.compact .vsn{gap:6px;font-size:13px;min-width:0}
+#vs.compact .vsn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vs.compact .vsn .mono{font-size:18px}
+#vs.compact .vsclock b{font-size:26px}
+#vs.narrow .vsmain{gap:4px}
+#vs.narrow .vsp{gap:4px}
+#vs.narrow .vcol{width:40px;gap:4px}
+#vs.narrow .vmini,#vs.narrow .vnext{width:40px}
+#vs.narrow .vmini{height:28px}
+#vs.narrow .vstat b{font-size:15px}
+#vs.narrow .vstat small{font-size:8px;letter-spacing:.06em}
+#vs.narrow .vmeter{width:8px}
+#vs.narrow .vsmid{width:34px;padding-top:30%}
+#vs.narrow .vsvs{display:none}
+#vs.narrow .vko{font-size:40px}
+#vs.noKeys .vskeys{display:none}
+#vs.stack .vsmain{flex-direction:column;align-items:center;gap:6px}
+#vs.stack .vsmid{width:auto;padding:0;flex-direction:row;gap:14px}
+#vs.stack .vsvs{font-size:22px}
+#vs.compact .vwins{font-size:10px;letter-spacing:.06em}
+#settings .sbody,#settings .srow,#settings .shead{min-width:0;max-width:100%}
+#settings .srow{flex-wrap:wrap}
+.overlay{overflow-y:auto}
+.overlay .modal{margin:auto}
+#vs.shortv .vsmid{padding-top:8px}
 @media (prefers-reduced-motion:reduce){#bg .floor i,#bg .fl,.logo,.playbtn,.btn.primary,.qrcard,#over .rays,.confetti{animation:none!important}.confetti,#bg .fl{display:none}.ticker .tk{animation-duration:90s}}
 </style>
 </head>
@@ -4376,10 +4429,10 @@ function hud() {
   setTxt('sCombo', G.combo > 0 ? '×' + (G.combo + 1) : '—');
   hudExtras();
   // minis
-  const phone = document.body.classList.contains('phone');
-  const n = phone ? 3 : 5;
+  const phone = document.body.classList.contains('phone'), short = document.body.classList.contains('short');
+  const n = phone || short ? 3 : 5;
   const sideW = phone ? parseInt($('.side').style.width) || 50 : 230;
-  const cs1 = phone ? Math.max(6, Math.floor((sideW - 10) / 4.4)) : 20, cs2 = phone ? cs1 : 15;
+  const cs1 = phone ? Math.max(6, Math.floor((sideW - 10) / 4.4)) : short ? 11 : 20, cs2 = phone ? cs1 : short ? 9 : 15;
   const sig = G.queue.slice(0, n).join('') + '|' + G.hold + '|' + G.holdUsed + '|' + cs1 + '|' + S.patterns + S.contrast;
   if (hudCache.minis !== sig) {
     hudCache.minis = sig;
@@ -4443,18 +4496,46 @@ function hudExtras() {
 /* ---------- layout ---------- */
 function layout() {
   const phone = window.innerWidth < 600 || (window.innerHeight > window.innerWidth * 1.15 && window.innerWidth < 1000);
+  // phones held sideways (and other very short screens): compact layout with buttons beside the board
+  const short = !phone && window.innerHeight < 560;
   document.body.classList.toggle('phone', phone);
-  const sides = $$('.side');
-  const sw = phone ? Math.round(clamp(window.innerWidth * 0.13, 50, 120)) : 230;
-  sides.forEach((s) => { s.style.width = sw + 'px'; });
+  document.body.classList.toggle('short', short);
   applyDeviceUI(true);
+  const sides = $$('.side');
+  let sw = phone ? Math.round(clamp(window.innerWidth * 0.13, 50, 120)) : 230;
+  if (short) {
+    const touchOn = document.body.classList.contains('touch');
+    const tbs = parseFloat(getComputedStyle(document.body).getPropertyValue('--tbs')) || 1;
+    // button size so two rows of buttons leave room for Hold / Next above them
+    const tb = Math.round(clamp((window.innerHeight - 60) / 5.2 / tbs, 40, 62));
+    document.body.style.setProperty('--tb', tb + 'px');
+    sw = touchOn ? Math.ceil(3 * tb * tbs + 16) : 150;
+    const touchH = touchOn ? Math.ceil(2 * tb * tbs + 8 + 6) : 0;
+    sides.forEach((s) => { s.style.paddingBottom = touchH + 'px'; });
+  } else {
+    document.body.style.removeProperty('--tb');
+    sides.forEach((s) => { s.style.paddingBottom = ''; });
+  }
+  sides.forEach((s) => { s.style.width = sw + 'px'; });
   const slot = $('#slot'); if (!slot || slot.offsetParent === null) return;
   const gm = $('.gmain'); const gap = phone ? 6 : 28;
   const h = gm.clientHeight - 12, w = gm.clientWidth - sw * 2 - gap * 2 - 12;
-  const cs = clamp(Math.floor(Math.min(h / 20, w / 10)), 10, 46);
-  CS = cs;
+  let cs = clamp(Math.floor(Math.min(h / 20, w / 10)), 8, 46);
   const dpr = window.devicePixelRatio || 1;
-  cv.width = cs * W * dpr; cv.height = cs * 20 * dpr; cv.style.width = cs * W + 'px'; cv.style.height = cs * 20 + 'px';
+  const setCs = () => { cv.style.width = cs * W + 'px'; cv.style.height = cs * 20 + 'px'; };
+  setCs();
+  // safety net: shrink the board until nothing spills past the screen edges
+  for (let i = 0; i < 30 && cs > 8; i++) {
+    const r = $('#boardWrap').getBoundingClientRect();
+    if (gm.scrollWidth <= gm.clientWidth + 1 && r.bottom <= Math.min(window.innerHeight - 2, gm.getBoundingClientRect().bottom + 1) && r.right <= window.innerWidth) break;
+    cs--; setCs();
+  }
+  CS = cs;
+  // side panels: drop the long help text, then the extra cards, if they would run off the bottom
+  document.body.classList.remove('tight', 'tighter');
+  const over = () => sides.some((sd) => sd.scrollHeight > sd.clientHeight + 1);
+  if (!phone && over()) { document.body.classList.add('tight'); if (over()) document.body.classList.add('tighter'); }
+  cv.width = cs * W * dpr; cv.height = cs * 20 * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   hudCache.minis = '';
   positionTut();
@@ -5130,17 +5211,43 @@ function startVs(opts) {
 }
 function vsLayout() {
   if (!VS || currentScreen() !== 'vs') return;
-  const wAvail = window.innerWidth - 48 - 120;
+  const vs = $('#vs'), compact = window.innerWidth < 760, shortv = window.innerHeight < 560;
+  // tall narrow screen (phone upright): put the two boards one above the other
+  const stack = compact && window.innerHeight > window.innerWidth * 1.2;
+  const narrow = compact && !stack;
+  vs.classList.toggle('compact', compact);
+  vs.classList.toggle('stack', stack);
+  vs.classList.toggle('narrow', narrow);
+  vs.classList.toggle('shortv', shortv);
+  // key hints are only useful with a keyboard and enough room
+  vs.classList.toggle('noKeys', shortv || narrow || (document.body.classList.contains('touch') && !VS.online));
+  const colW = narrow ? 40 : 72, midW = narrow ? 34 : 96;
+  const wAvail = window.innerWidth - (narrow ? 16 : 48) - midW;
   const panel = wAvail / 2;
-  const boardW = panel - 2 * 72 - 14 - 36;
-  const hAvail = window.innerHeight - 64 - 56 - 60;
-  const cs = clamp(Math.floor(Math.min(boardW / 10, hAvail / 20)), 10, 40);
-  VS.cs = cs;
+  const keysH = vs.classList.contains('noKeys') ? 0 : 56;
+  let cs;
+  if (stack) {
+    const bw = window.innerWidth - 16 - 2 * 72 - 50, bh = (window.innerHeight - 44 - 16 - 44 - keysH) / 2 - 16;
+    cs = clamp(Math.floor(Math.min(bw / 10, bh / 20)), 6, 40);
+  } else {
+    const boardW = panel - 2 * colW - (narrow ? 26 : 50);
+    const hAvail = window.innerHeight - (compact ? 44 : 64) - keysH - (compact ? 40 : 60);
+    cs = clamp(Math.floor(Math.min(boardW / 10, hAvail / 20)), 6, 40);
+  }
   const dpr = window.devicePixelRatio || 1;
+  const setCs = () => { for (const p of VS.players) { p.cv.style.width = cs * W + 'px'; p.cv.style.height = cs * 20 + 'px'; $('.vmeter', p.root).style.height = cs * 20 + 'px'; } };
+  setCs();
+  // safety net: shrink until both boards fit inside the screen
+  const main = $('.vsmain', vs);
+  for (let i = 0; i < 30 && cs > 6; i++) {
+    const a = $('#vsp0').getBoundingClientRect(), b = $('#vsp1').getBoundingClientRect(), m = $('.vsmid', vs).getBoundingClientRect();
+    if (a.left >= 0 && b.right <= window.innerWidth && Math.max(a.bottom, b.bottom, m.bottom) <= window.innerHeight - 2 && main.scrollWidth <= main.clientWidth + 1) break;
+    cs--; setCs();
+  }
+  VS.cs = cs;
   for (const p of VS.players) {
-    p.cv.width = cs * W * dpr; p.cv.height = cs * 20 * dpr; p.cv.style.width = cs * W + 'px'; p.cv.style.height = cs * 20 + 'px';
+    p.cv.width = cs * W * dpr; p.cv.height = cs * 20 * dpr;
     p.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    $('.vmeter', p.root).style.height = cs * 20 + 'px';
     p.sig = '';
   }
 }
@@ -5273,10 +5380,10 @@ function vsHud(p, dt) {
   if (p.sig !== sig) {
     p.sig = sig;
     const prev = G; G = g;
-    drawMini($('.vhold', r), g.hold, 14);
+    drawMini($('.vhold', r), g.hold, $('#vs').classList.contains('narrow') ? 8 : 14);
     const nl = $('.vnext', r);
     while (nl.children.length < 4) nl.append(document.createElement('canvas'));
-    [...nl.children].forEach((c, k) => drawMini(c, g.queue[k], k === 0 ? 14 : 11));
+    [...nl.children].forEach((c, k) => drawMini(c, g.queue[k], $('#vs').classList.contains('narrow') ? (k === 0 ? 8 : 7) : (k === 0 ? 14 : 11)));
     G = prev;
   }
 }
