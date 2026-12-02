@@ -595,6 +595,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .ticker{min-width:0;max-width:100vw;contain:inline-size}
 body.tight #fireTxt,body.tight #rivalTxt{display:none}
 body.tighter .fireCard,body.tighter .rivalCard{display:none!important}
+body.tightest .keysCard{display:none!important}
 .screen{overflow-x:hidden}
 body.short #game{padding:8px 14px calc(8px + env(safe-area-inset-bottom));gap:6px}
 body.short .ghdr{min-height:40px}
@@ -4532,9 +4533,9 @@ function layout() {
   }
   CS = cs;
   // side panels: drop the long help text, then the extra cards, if they would run off the bottom
-  document.body.classList.remove('tight', 'tighter');
+  document.body.classList.remove('tight', 'tighter', 'tightest');
   const over = () => sides.some((sd) => sd.scrollHeight > sd.clientHeight + 1);
-  if (!phone && over()) { document.body.classList.add('tight'); if (over()) document.body.classList.add('tighter'); }
+  if (!phone && over()) { document.body.classList.add('tight'); if (over()) { document.body.classList.add('tighter'); if (over()) document.body.classList.add('tightest'); } }
   cv.width = cs * W * dpr; cv.height = cs * 20 * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   hudCache.minis = '';
@@ -5685,26 +5686,43 @@ try { console.log('%cSTACKFALL%c\nDesigned and developed by Kiu Kwan Tai\n© 202
    MAIN LOOP
    ========================================================= */
 let lastT = now(), liveT = 0;
+// every part of a frame runs on its own, so one failure can never freeze or blank the board
+const loopErr = {};
+function safe(name, fn) {
+  try { fn(); } catch (e) {
+    if (!loopErr[name]) { loopErr[name] = 1; console.error('[STACKFALL ' + name + ']', e); try { toastMsg('Something went wrong (' + name + '): ' + (e && e.message || e)); } catch (x) {} }
+  }
+}
 function loop(t) {
-  try {
   const dt = Math.min(50, t - lastT); lastT = t;
-  pollPad(dt);
   const scr = currentScreen();
-  if (scr === 'game' && G) { update(dt); updateShake(dt); render(); hud(); }
-  if (scr === 'title') {
+  safe('pad', () => pollPad(dt));
+  if (scr === 'game' && G) {
+    safe('update', () => update(dt));
+    safe('shake', () => updateShake(dt));
+    safe('render', () => render());
+    safe('hud', () => hud());
+  }
+  if (scr === 'title') safe('title', () => {
     drawHero();
     if (S.idle > 0 && now() - lastInputT > S.idle * 1000) showLeader(true, true);
-  }
-  if (scr === 'name') nameTimerTick();
-  if (scr === 'vs') vsTick(dt);
-  liveTick();
-  musicTick();
-  if (scr === 'title' || scr === 'leader' || scr === 'over' || scr === 'name') fbPoll(false);
+  });
+  if (scr === 'name') safe('name', nameTimerTick);
+  if (scr === 'vs') safe('vs', () => vsTick(dt));
+  safe('live', liveTick);
+  safe('music', musicTick);
+  if (scr === 'title' || scr === 'leader' || scr === 'over' || scr === 'name') safe('cloud', () => fbPoll(false));
   liveT += dt;
-  if (liveT > 500) { liveT = 0; if (G && G.running && G.mode !== 'tutorial') broadcast({ type: 'live', mode: G.mode, score: G.score, time: G.time }); }
-  } catch (e) { if (!loop.warned) { loop.warned = true; console.error(e); } }
+  if (liveT > 500) { liveT = 0; safe('broadcast', () => { if (G && G.running && G.mode !== 'tutorial') broadcast({ type: 'live', mode: G.mode, score: G.score, time: G.time }); }); }
   requestAnimationFrame(loop);
 }
+// if the browser drops the board's drawing surface (GPU reset, update pending, sleep), rebuild it
+cv.addEventListener('contextlost', () => { SPRITES.clear(); });
+cv.addEventListener('contextrestored', () => { SPRITES.clear(); try { layout(); } catch (e) {} });
+setInterval(() => {
+  try { if (ctx.isContextLost && ctx.isContextLost()) return; } catch (e) {}
+  if (currentScreen() === 'game' && cv.width < 50) { try { layout(); } catch (e) {} }
+}, 2000);
 applySettings();
 try { pruneLocal(); } catch (e) {}
 cloudInit(0);
