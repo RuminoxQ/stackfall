@@ -653,7 +653,7 @@ body.short .gesthint{display:none}
 <section id="title" class="screen on" aria-label="Title screen">
   <div class="tl">
     <div class="tl-main">
-      <div class="eyebrow"><i></i><span id="eventLbl">INSERT FUN</span></div>
+      <div class="eyebrow"><i></i><span id="eventLbl"></span></div>
       <h1 class="logo">STACK<br>FALL</h1>
       <p class="tag">Stack it. Clear it. <em>Brag about it.</em></p>
       <button class="playbtn" data-act="play" data-mode="ultra"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"></path></svg>PLAY<span class="chip"><span id="roundLen">2:00</span> ROUND</span></button>
@@ -4184,7 +4184,8 @@ document.addEventListener('click', (e) => {
 function scoreVal(mode, e) { return mode === 'sprint' ? fmtTime(e.time, true) : mode === 'rise' ? fmtTime(e.time) : fmtNum(e.score); }
 function renderTitle() {
   $('#roundLen').textContent = fmtTime(S.roundSec * 1000);
-  $('#eventLbl').textContent = (S.eventName ? S.eventName.toUpperCase() + ' · ' : '') + 'INSERT FUN';
+  $('#eventLbl').textContent = S.eventName ? S.eventName.toUpperCase() : '';
+  $('#eventLbl').parentElement.style.visibility = S.eventName ? '' : 'hidden';
   const feat = S.featured || 'ultra';
   const top = topList(feat);
   const bu = topList('ultra')[0];
