@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// STACKFALL. Anyone can read scores and add a valid new one. Nobody can edit scores.
+// A score marked "booth" must be signed with the secret booth key, so prize scores can't be faked.
+// The key is kept in private/booth, which nobody can read. If staff lose it, delete private/booth
+// here in the console, then set the booth up again in the game (Settings, Booth).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed(msg, proof) {
+      return exists(/databases/$(database)/documents/private/booth)
+        && hashing.sha256(get(/databases/$(database)/documents/private/booth).data.key + '|' + msg).toHexString().lower() == proof;
+    }
+
+    match /scores/{id} {
+      allow read: if true;
+      allow create: if validScore(request.resource.data) && validBooth(id, request.resource.data);
+      allow update: if false;
+      allow delete: if resource.data.ts < request.time.toMillis() - 604800000;
+
+      function validScore(d) {
+        return d.keys().hasOnly(['day', 'mode', 'name', 'score', 'time', 'lines', 'level', 'ts', 'expireAt', 'at', 'round', 'booth', 'proof'])
+          && d.day is string && d.day.size() == 10
+          && d.mode in ['ultra', 'marathon', 'sprint', 'rise']
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 12
+          && d.score is int && d.score >= 0 && d.score < 100000000
+          && d.time is int && d.time >= 0 && d.time < 86400000
+          && d.lines is int && d.lines >= 0 && d.lines < 100000
+          && d.level is int && d.level >= 1 && d.level < 1000
+          && d.ts is int && d.ts > request.time.toMillis() - 86400000 && d.ts < request.time.toMillis() + 86400000
+          && (!('expireAt' in d) || (d.expireAt is timestamp && d.expireAt < request.time + duration.value(31, 'd')))
+          && (!('at' in d) || d.at == request.time)
+          && (!('round' in d) || (d.round is int && d.round >= 0 && d.round <= 600));
+      }
+      function validBooth(id, d) {
+        return (!('booth' in d) && !('proof' in d))
+          || (d.booth == true && d.proof is string && 'at' in d && 'round' in d
+            && signed('score|' + id + '|' + d.day + '|' + d.mode + '|' + d.name + '|' + string(d.score) + '|' + string(d.time) + '|' + string(d.round), d.proof));
+      }
+    }
+
+    // The booth key: can be set once, never read or changed from the game.
+    match /private/booth {
+      allow create: if request.resource.data.keys().hasOnly(['key', 'at'])
+        && request.resource.data.key is string && request.resource.data.key.size() == 20
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // Shared booth settings: everyone reads them, only booth devices can change them.
+    match /config/booth {
+      allow read: if true;
+      allow create: if validConfig(request.resource.data);
+      allow update: if validConfig(request.resource.data) && request.resource.data.ts > resource.data.ts;
+      allow delete: if false;
+
+      function validConfig(d) {
+        return d.keys().hasOnly(['ts', 'data', 'proof', 'at'])
+          && d.ts is int && d.ts < request.time.toMillis() + 600000
+          && d.data is string && d.data.size() <= 10000
+          && d.proof is string && d.at == request.time
+          && signed('config|' + string(d.ts) + '|' + d.data, d.proof);
+      }
+    }
+
+    // Online 1v1: each player keeps one small document while a match is on.
+    match /rooms/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['code', 'pid', 'd', 'at'])
+        && request.resource.data.code is string && request.resource.data.code.size() == 4
+        && request.resource.data.pid is string && request.resource.data.pid.size() == 8
+        && id == request.resource.data.code + '-' + request.resource.data.pid
+        && request.resource.data.d is string && request.resource.data.d.size() <= 8000
+        && request.resource.data.at == request.time;
+      allow delete: if resource.data.at < request.time - duration.value(1, 'h');
+    }
+  }
+}

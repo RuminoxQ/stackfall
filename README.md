@@ -14,7 +14,8 @@ A falling-block puzzle game built for event booths. It's one self-contained `ind
 - **Booth round**: score as much as you can before time runs out (default 2 minutes).
 - **1v1 Versus**: clearing lines sends junk rows to your opponent. Whoever tops out loses; if time runs out, the higher score wins.
   - **Same screen**: two boards side by side, with two controllers or one shared keyboard. Works on a tablet held sideways.
-  - **Online**: two devices joined by a 4-letter match code. Only works on the hosted claude.ai version while signed in, not from this file or GitHub Pages.
+  - **Computer**: play alone against Easy, Medium or Hard. Works on phones with touch controls.
+  - **Online**: two devices joined by a 4-letter match code, on any device with internet.
 - **Garbage race**: survive while junk rows rise from the bottom faster and faster. Ranked by time survived.
 - **Zen**: no game over and calm music, for relaxed play.
 - **Marathon**: endless, speeds up every 10 lines.
@@ -58,9 +59,26 @@ You can change every keyboard and controller binding in **Settings → Controls*
 Scores go to a shared **Firebase Firestore** database (project `stackfall-b70b8`, free Spark plan), so every device that opens the GitHub Pages link sees one live leaderboard. Each device also keeps a backup copy in its browser, so games still save without internet.
 
 - The game reads new scores every 15 seconds while the title, leaderboard, game over or name screen is showing.
-- Security rules allow anyone to read scores and add a valid new score, but nobody can edit or delete scores from the game.
-- Scores are kept for **7 days**. The game deletes older ones automatically (about once an hour, from any open copy of the game), and the rules only allow deleting scores more than 7 days old. Change `KEEP_DAYS` in `index.html` and the `604800000` (7 days in ms) in the rules to keep them longer or shorter.
-- To remove a newer score (a rude name, say), open the Firebase console → Firestore Database → `scores` and delete the document.
+- A score saved without internet waits on the device and uploads when the connection is back (up to 23 hours later).
+- The database stamps each score with its own clock, so a device with the wrong time can't hide other scores.
+- Booth rounds of different lengths never share a board.
+- Scores are kept for **7 days**. Change `KEEP_DAYS` in `index.html` and the `604800000` in the rules to change that.
+- Security rules are in [`firestore.rules`](firestore.rules). Paste them into Firebase console → Firestore Database → Rules after changing them.
+
+## Booth setup
+
+1. On your main device open **Settings → Booth**, choose a staff PIN and press **Set up booth**. Do this before the event.
+2. Write down the **booth code** it shows. Keep it private.
+3. On each extra booth device open **Settings → Booth** and enter the booth code.
+
+After that, the event name, prize, round length, QR link and big-screen mode are shared with every device, visitors can't open the booth settings, and only scores from booth devices count on the main board. Phone scores stay on a separate board. Staff can hide a name or score, or clear today's boards, from the same screen.
+
+- **Forgot the PIN?** Enter the booth code on that screen, then set a new PIN.
+- **Lost the booth code too?** Delete the `private/booth` document in the Firebase console, then set the booth up again.
+
+## Without internet
+
+After it has been opened once online, the GitHub Pages version opens and plays without internet. Online 1v1 and the shared leaderboard need a connection.
 
 ## Credits
 

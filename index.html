@@ -642,6 +642,40 @@ body.short .gesthint{display:none}
 .overlay{overflow-y:auto}
 .overlay .modal{margin:auto}
 #vs.shortv .vsmid{padding-top:8px}
+/* ---- booth lock, prize, versus on one device ---- */
+#prizeTxt{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.25;overflow-wrap:anywhere}
+.pinin{min-height:48px;width:min(290px,100%);padding:0 12px;background:var(--bg);border:2px solid var(--line2);border-radius:12px;color:var(--text);font-family:var(--mono);font-size:16px}
+.srow .t .pinerr{color:#FF8FA3;font-weight:700}.srow .t .pinerr:empty{display:none}
+.boothcode{font-size:16px;letter-spacing:.04em;overflow-wrap:anywhere}
+.modlist{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto}
+.modlist>div{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
+.modlist .n{font-weight:700;flex:0 1 auto}.modlist .m{flex:1 1 auto;font-size:13px;color:var(--muted)}.modlist .off .n{text-decoration:line-through;opacity:.6}
+.modlist .btn{min-height:44px;font-size:14px;padding:0 14px}
+.ltabs .scopeb{border-style:dashed}
+#vs:not(.focus) #touch{display:none}
+#vs.focus .vskeys,#vs.focus .vsvs,#vs.focus #vsp1 .vcol,#vs.focus #vsp1 .vmeter,#vs.focus .vstat{display:none}
+#vs.focus .vsmain{position:relative;gap:0}
+#vs.focus #vsp0{display:grid;grid-template-columns:auto auto var(--oppW);grid-template-rows:var(--oppH) auto 1fr;column-gap:6px;row-gap:6px;position:relative}
+#vs.focus #vsp0 .vmeter{grid-area:1/1/4/2;width:9px}
+#vs.focus #vsp0 .vbw{grid-area:1/2/4/3}
+#vs.focus #vsp0 .vcol{grid-column:3;width:100%}
+#vs.focus #vsp0 .vcol:first-child{grid-row:2}
+#vs.focus #vsp0 .vcol:last-child{grid-row:3}
+#vs.focus #vsp0 .vmini,#vs.focus #vsp0 .vnext{width:100%}
+#vs.focus .vsmain{display:grid;grid-template-columns:max-content;justify-content:center;align-content:start}
+#vs.focus #vsp0,#vs.focus #vsp1{grid-area:1/1}
+#vs.focus #vsp1{justify-self:end;align-self:start}
+#vs.focus .vsmid{position:absolute;right:0;top:0;width:auto;padding:0}
+#vs.focus #vsp1 .vko{font-size:26px}
+#vs.focus .vsmid .iconbtn{width:44px;height:44px}
+#vs.focus.compact .vsmid{position:fixed;right:8px;top:4px;z-index:4}
+#vs.focus.compact .vstop{padding-right:54px}
+#vs.focus.shortv .vcol .lbl{font-size:9px;line-height:1}
+#vs.focus.shortv .vmini{height:26px}#vs.focus.shortv .vnext{gap:1px;padding:2px 0}
+#vs.focus.shortv .vnext canvas:nth-child(n+3){display:none}
+body.short #vs.focus{padding-top:4px}
+body.short #vs.focus .vstop{min-height:38px}
+#vsSetup .btnrow [data-act="vsMenu"]{flex:1 1 160px}
 @media (prefers-reduced-motion:reduce){#bg .floor i,#bg .fl,.logo,.playbtn,.btn.primary,.qrcard,#over .rays,.confetti{animation:none!important}.confetti,#bg .fl{display:none}.ticker .tk{animation-duration:90s}}
 </style>
 </head>
@@ -658,7 +692,7 @@ body.short .gesthint{display:none}
       <p class="tag">Stack it. Clear it. <em>Brag about it.</em></p>
       <button class="playbtn" data-act="play" data-mode="ultra"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"></path></svg>PLAY<span class="chip"><span id="roundLen">2:00</span> ROUND</span></button>
       <nav class="modes" aria-label="More ways to play">
-        <button class="mtile" style="--c:#2DE2E6" data-act="vsSetup"><span class="ic" data-shape="T"></span><span><strong>1v1 Versus</strong><small>Battle a friend</small></span></button>
+        <button class="mtile" style="--c:#2DE2E6" data-act="vsSetup"><span class="ic" data-shape="T"></span><span><strong>1v1 Versus</strong><small>Friend or computer</small></span></button>
         <button class="mtile" style="--c:#FF9A3D" data-act="play" data-mode="rise"><span class="ic" data-shape="L"></span><span><strong>Garbage Race</strong><small>Survive the rise</small></span></button>
         <button class="mtile" style="--c:#A8FF3E" data-act="play" data-mode="zen"><span class="ic" data-shape="S"></span><span><strong>Zen</strong><small>No game over</small></span></button>
         <button class="mtile" style="--c:#B26BFF" data-act="play" data-mode="marathon"><span class="ic" data-shape="J"></span><span><strong>Marathon</strong><small>How far can you go?</small></span></button>
@@ -842,7 +876,7 @@ body.short .gesthint{display:none}
     <button data-tab="access">Accessibility</button>
     <button data-tab="audio">Audio</button>
     <button data-tab="booth">Booth</button>
-    <button class="sver" id="sver" tabindex="-1" aria-hidden="true">STACKFALL v2.0</button>
+    <button class="sver" id="sver" tabindex="-1" aria-hidden="true">STACKFALL v2.1</button>
   </nav>
   <div class="sbody" id="sbody"></div>
 </section>
@@ -3175,7 +3209,7 @@ const fmtTime = (ms, hund) => {
   if (hund) t += '.' + String(Math.floor(ms / 10) % 100).padStart(2, '0');
   return t;
 };
-const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const todayKey = () => { const d = new Date(srvNow()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
 /* ---------- storage (safe) ---------- */
 const store = {
@@ -3208,7 +3242,7 @@ let S = Object.assign({}, DEFAULTS, savedS);
 // soft drop used to default to 20x, which felt like an instant drop; move old saves to the new gentler default
 if (savedS.sdfV !== 2) { if (S.sdf === 20) S.sdf = DEFAULTS.sdf; S.sdfV = 2; }
 S.keys = normBinds(S.keys, KEY_DEFAULTS); S.pad = normBinds(S.pad, PAD_DEFAULTS);
-const saveSettings = () => { store.set('stackfall.settings.v1', S); applySettings(); };
+const saveSettings = () => { store.set('stackfall.settings.v1', S); applySettings(); cfgChanged(); };
 
 /* ---------- pieces ---------- */
 const COLORS = { I: '#2DE2E6', O: '#FFE45E', T: '#B26BFF', S: '#A8FF3E', Z: '#FF3E8E', J: '#4D7CFF', L: '#FF9A3D', G: '#6B5A99' };
@@ -3258,7 +3292,7 @@ function newGame(mode) {
   const startLevel = S.speed === 'fast' ? 5 : 1;
   G = {
     riseT: 10000, riseN: 0, riseHole: 0,
-    mode, board: Array.from({ length: H }, () => Array(W).fill(null)),
+    round: S.roundSec, mode, board: Array.from({ length: H }, () => Array(W).fill(null)),
     bag: [], queue: [], hold: null, holdUsed: false, cur: null,
     score: 0, lines: 0, level: startLevel, startLevel, combo: -1, b2b: false,
     stats: { stacks: 0, tspins: 0, pcs: 0, maxCombo: 0, b2bs: 0, fires: 0, tspinClears: 0 }, badges: [],
@@ -3388,8 +3422,10 @@ const LINE_PTS = [0, 100, 300, 500, 800];
 const TS_PTS = { full: [400, 800, 1200, 1600], mini: [100, 200, 400, 400] };
 const LINE_NAME = ['', 'Single', 'Double', 'Triple', 'STACK!!'];
 const FIRE_AT = 6;
+// points grow with levels gained in this game, so starting at level 5 gives no head start
+const ptsLevel = () => Math.max(1, G.level - G.startLevel + 1);
 function scoreClear(n, spin) {
-  const lv = G.level;
+  const lv = ptsLevel();
   let base = 0, name = '', tag = '', tier = 0, difficult = false, color = null;
   if (spin) {
     base = TS_PTS[spin][n]; G.stats.tspins++;
@@ -3428,7 +3464,7 @@ function scoreClear(n, spin) {
   }
 }
 function perfectClear(n) {
-  const pts = [0, 800, 1200, 1800, 2000][n] * G.level;
+  const pts = [0, 800, 1200, 1800, 2000][n] * ptsLevel();
   G.score += pts; G.stats.pcs++;
   checkBadges();
   if (G.vs) G.vs.send(G, 10);
@@ -3525,7 +3561,7 @@ function update(dt) {
     return;
   }
   if (G.mode !== 'tutorial') G.time += dt;
-  if (G.mode === 'ultra' && G.time >= S.roundSec * 1000) { G.time = S.roundSec * 1000; finishGame(true); return; }
+  if (G.mode === 'ultra' && G.time >= G.round * 1000) { G.time = G.round * 1000; finishGame(true); return; }
   if (G.mode === 'rise' && G.time > 120000 && !(G.badges || []).includes('survivor')) checkBadges();
   if (G.mode === 'rise' && !G.clearing && G.cur) {
     G.riseT -= dt;
@@ -3712,6 +3748,7 @@ function noise(dest, t, dur, vol, hp = 6000) {
   s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + dur + 0.02);
 }
 function sfx(name, n) {
+  if (quiet) return;
   if (!AU.ctx || S.mute) return;
   const t = AU.ctx.currentTime + 0.005, d = AU.fx;
   switch (name) {
@@ -3785,7 +3822,9 @@ function updateShake(dt, o, el) {
     if (o.t <= 0) { el.style.transform = ''; o.amp = 0; }
   }
 }
+let quiet = false; // true while the computer player moves
 function buzz(tier) {
+  if (quiet) return;
   if (!S.vibrate || !tier) return;
   const t = Math.min(tier, 5);
   try { if (navigator.vibrate && lastDevice === 'touch') navigator.vibrate([[0], [12], [20], [30], [50, 30, 60], [80, 40, 80, 40, 140]][t]); } catch (e) {}
@@ -3893,7 +3932,7 @@ function setHeld(source, name, val) {
     if (held[other]) { das.dir = other === 'left' ? -1 : 1; das.t = 0; das.acc = 0; } else das.dir = 0;
   }
 }
-function gameLive() { return G && G.running && !G.paused && G.countdown <= 0 && !G.over; }
+function gameLive() { return G && !(G.vs && !G.vs.live()) && G.running && !G.paused && G.countdown <= 0 && !G.over; }
 function onHoldPress(name) {
   if (!gameLive()) return;
   if (G.mode === 'tutorial' && name === 'soft' && TUT.step < 3) return;
@@ -3959,8 +3998,12 @@ document.addEventListener('keyup', (e) => {
   const a = codeAction(e.code);
   if (a && HOLDABLE[a]) setHeld('kb', a, false);
 });
-window.addEventListener('blur', () => { for (const s of ['kb', 'pad', 'touch']) for (const k in HOLDABLE) setHeld(s, k, false); if (gameLive()) togglePause(true); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && gameLive()) togglePause(true); });
+window.addEventListener('blur', () => { for (const s of ['kb', 'pad', 'touch']) for (const k in HOLDABLE) setHeld(s, k, false); autoPause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
+function autoPause() {
+  if (currentScreen() === 'vs') { if (VS && !VS.online && !VS.over && !VS.paused) vsPause(); else vsReleaseAll(); return; }
+  if (gameLive()) togglePause(true);
+}
 document.addEventListener('pointerdown', (e) => {
   lastInputT = now(); audioInit();
   if (e.pointerType === 'touch') setDevice('touch'); else if (e.pointerType === 'mouse' && lastDevice === 'controller') setDevice('keyboard');
@@ -4055,10 +4098,11 @@ function navMove(dir) {
 }
 
 /* touch buttons */
+function touchHeld(n, v) { if (currentScreen() === 'vs') { if (VS && VS.solo && !$('#pause').classList.contains('on')) vsHeld(VS.players[0], 'touch', n, v); } else setHeld('touch', n, v); }
 $$('#touch [data-hold]').forEach((b) => {
   const n = b.dataset.hold;
-  const down = (e) => { e.preventDefault(); setDevice('touch'); try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add('pressed'); setHeld('touch', n, true); };
-  const up = () => { b.classList.remove('pressed'); setHeld('touch', n, false); };
+  const down = (e) => { e.preventDefault(); setDevice('touch'); try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add('pressed'); touchHeld(n, true); };
+  const up = () => { b.classList.remove('pressed'); touchHeld(n, false); };
   b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
   b.addEventListener('contextmenu', (e) => e.preventDefault());
 });
@@ -4074,9 +4118,10 @@ $$('#touch [data-tap]').forEach((b) => {
 
 /* gestures on the board */
 const gest = { pts: new Map(), multi: false };
-const bw = $('#boardWrap');
+function bindGestures(bw) {
 bw.addEventListener('pointerdown', (e) => {
   if (e.pointerType !== 'touch' || !S.gestures) return;
+  if (currentScreen() === 'vs' && !(VS && VS.solo)) return;
   e.preventDefault(); setDevice('touch');
   gest.pts.set(e.pointerId, { x0: e.clientX, y0: e.clientY, ax: e.clientX, ay: e.clientY, t0: now(), moved: false, softs: 0, hist: [[now(), e.clientY]] });
   if (gest.pts.size > 1) gest.multi = true;
@@ -4111,6 +4156,8 @@ const gestEnd = (e) => {
   else if (dy < -50 && Math.abs(dx) < -dy * 0.6 && dt < 400) act('hold');
 };
 bw.addEventListener('pointerup', gestEnd); bw.addEventListener('pointercancel', gestEnd);
+}
+bindGestures($('#boardWrap'));
 
 /* =========================================================
    SCREENS
@@ -4162,10 +4209,13 @@ document.addEventListener('click', (e) => {
     olJoinGo: () => { const c = ($('#olInput').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 4) { olSetStatus('Codes are 4 letters', ''); return; } olJoinRoom(c); },
     olStart: () => olStart(),
     olLeave: () => { olLeave(true); VS = null; openVsSetup(); },
-    vsStart: () => startVs(),
+    vsStart: () => startVs(currentScreen() === 'vsOver' && VS && VS.cpu ? { cpu: VS.cpu } : {}),
+    cpuEasy: () => startCpu('easy'),
+    cpuMedium: () => startCpu('medium'),
+    cpuHard: () => startCpu('hard'),
     vsMenu: () => vsQuit(),
     resume: () => currentScreen() === 'vs' ? vsPause() : togglePause(),
-    restart: () => { $('#pause').classList.remove('on'); if (currentScreen() === 'vs') { startVs(); return; } beginGame(G.mode === 'tutorial' ? 'ultra' : G.mode); },
+    restart: () => { $('#pause').classList.remove('on'); if (currentScreen() === 'vs') { startVs(VS && VS.cpu ? { cpu: VS.cpu } : {}); return; } beginGame(G.mode === 'tutorial' ? 'ultra' : G.mode); },
     quit: () => { $('#pause').classList.remove('on'); if (currentScreen() === 'vs') { vsQuit(); return; } if (G && G.mode === 'zen' && !G.over) { G.paused = false; finishGame(true); return; } if (G) { G.running = false; G.over = true; } musicStop(); goTitle(); },
     again: () => beginGame(lastResult ? lastResult.mode : 'ultra'),
     menu: () => { newPlayer(); goTitle(); },
@@ -4191,7 +4241,7 @@ function renderTitle() {
   const bu = topList('ultra')[0];
   $('#todayBest').textContent = bu ? fmtNum(bu.score) : '—';
   $('#todayPlayers').textContent = String(playersToday());
-  $('#prizeTxt').textContent = S.prize ? S.prize : 'Bragging rights';
+  { const p = $('#prizeTxt'), t = S.prize || 'Bragging rights'; p.textContent = t; p.style.fontSize = t.length > 38 ? '14px' : t.length > 16 ? '16px' : ''; }
   const medal = ['#FFE45E', '#E3E8FF', '#FF9A3D'];
   const ol = $('#champList'); ol.innerHTML = '';
   if (!top.length) ol.innerHTML = '<li><b>No champs yet today</b></li>';
@@ -4228,7 +4278,7 @@ function buildFloaters() {
 }
 function tickerItems() {
   const d = todayKey();
-  const today = allScores().filter((e) => e.day === d && MODES[e.mode]);
+  const today = allScores().filter((e) => e.day === d && MODES[e.mode] && (mainScope() === 'all' || e.booth));
   const items = [];
   const word = { ultra: 'BOOTH ROUND', marathon: 'MARATHON', sprint: 'SPRINT 40', rise: 'GARBAGE RACE' };
   for (const m of ['ultra', 'rise', 'marathon', 'sprint']) {
@@ -4291,6 +4341,7 @@ function beginGame(mode) {
   $('#feed').innerHTML = ''; $('#callout').innerHTML = '';
   $('#modeLbl').textContent = MODES[mode].name;
   hudCache = {};
+  $('#game').insertBefore($('#touch'), $('#game .gesthint'));
   show('game'); layout();
   G.running = true; G.countdown = 1800;
   spawn();
@@ -4314,7 +4365,7 @@ function finishGame(completed) {
   if (G.mode === 'tutorial') return;
   if (completed) { sfx('level'); }
   checkBadges();
-  lastResult = { mode: G.mode, score: G.score, time: Math.round(G.time), lines: G.lines, level: G.level, stacks: G.stats.stacks, badges: (G.badges || []).slice(), completed: G.mode === 'sprint' ? completed : G.mode !== 'zen', saved: false, board: G.board.map((r) => r.slice()) };
+  lastResult = { round: G.mode === 'ultra' ? G.round : 0, mode: G.mode, score: G.score, time: Math.round(G.time), lines: G.lines, level: G.level, stacks: G.stats.stacks, badges: (G.badges || []).slice(), completed: G.mode === 'sprint' ? completed : G.mode !== 'zen', saved: false, board: G.board.map((r) => r.slice()) };
   countPlayer();
   broadcast({ type: 'end' });
   setTimeout(() => showOver(completed), completed ? 500 : 0);
@@ -4328,7 +4379,7 @@ function starsFor(r, rank, total) {
 function showOver(completed) {
   const r = lastResult;
   const d = todayKey();
-  const todayMode = allScores().filter((e) => e.day === d && e.mode === r.mode);
+  const todayMode = scoresFor(r.mode, myScope());
   const rank = r.completed ? rankOf(r) : 0;
   const stars = r.mode === 'zen' ? 0 : starsFor(r, rank, todayMode.length + 1);
   const badge = $('#overBadge');
@@ -4385,6 +4436,7 @@ function showOver(completed) {
     gap.innerHTML = 'Only <b></b> ' + (r.mode === 'sprint' ? 'slower than' : 'behind') + ' the crown. One more go?'; gap.querySelector('b').textContent = diff;
   } else if (r.completed && rank === 1) gap.textContent = 'You hold the crown! Save your name so everyone can see it.';
   else gap.textContent = '';
+  if (r.completed && boothOnly() && !isBooth()) gap.append(' Practice score: play at the booth to win the prize.');
   // confetti for good results
   const cf = $('#confetti'); cf.innerHTML = '';
   if (!S.calm && (stars >= 2 || got.length)) {
@@ -4425,7 +4477,7 @@ function hud() {
     setTxt('progLbl', 'NEXT LEVEL'); setTxt('progTxt', (G.lines % 10) + ' / 10');
     $('#progBar').style.width = (G.lines % 10) * 10 + '%';
   }
-  const tm = m === 'ultra' ? fmtTime(S.roundSec * 1000 - G.time + 999) : fmtTime(G.time, m === 'sprint');
+  const tm = m === 'ultra' ? fmtTime(G.round * 1000 - G.time + 999) : fmtTime(G.time, m === 'sprint');
   setTxt('sTime', tm); setTxt('pTime', m === 'ultra' ? tm : fmtTime(G.time));
   setTxt('sTimeLbl', m === 'ultra' ? 'TIME LEFT' : m === 'rise' ? 'SURVIVED' : 'TIME');
   setTxt('sCombo', G.combo > 0 ? '×' + (G.combo + 1) : '—');
@@ -4468,7 +4520,7 @@ function hudExtras() {
   const m = G.mode, card = $('#rivalCard'), pr = $('#pRival');
   if (!['ultra', 'marathon', 'rise'].includes(m)) { card.hidden = true; pr.hidden = true; return; }
   const d = todayKey();
-  const list = allScores().filter((e) => e.day === d && e.mode === m);
+  const list = scoresFor(m, myScope());
   const mine = m === 'rise' ? G.time : G.score;
   const val = (e) => (m === 'rise' ? e.time : e.score);
   const better = list.filter((e) => val(e) > mine);
@@ -4550,6 +4602,7 @@ function applyDeviceUI(noLayout) {
   renderKeyHints();
   if (TUT.active) renderTut();
   if (!noLayout && was !== on && currentScreen() === 'game') requestAnimationFrame(layout);
+  if (was !== on && currentScreen() === 'vs') requestAnimationFrame(vsLayout);
 }
 function hintList(dev) {
   if (dev === 'touch') return [['Move', '◀ ▶ / swipe'], ['Soft drop', '▼ / drag'], ['Hard drop', 'Drop / flick'], ['Rotate', 'Tap board'], ['Hold', 'Swipe up']];
@@ -4584,6 +4637,7 @@ function startTutorial(thenMode) {
   TUT.active = true; TUT.step = 0; TUT.thenMode = thenMode; TUT.finished = false;
   $('#feed').innerHTML = ''; $('#callout').innerHTML = ''; $('#modeLbl').textContent = 'TUTORIAL';
   hudCache = {};
+  $('#game').insertBefore($('#touch'), $('#game .gesthint'));
   show('game'); layout();
   G.running = true; G.countdown = 0;
   $('#tutCard').style.display = 'flex';
@@ -4665,12 +4719,12 @@ function pruneLocal() {
 function allScores() {
   const local = store.get(BOARD_KEY, []);
   const remote = cloudScores || (FB.ok ? FB.scores : null);
-  if (!remote) return local;
+  if (!remote) return local.filter(countable);
   const seen = new Set(remote.map((e) => e.id));
-  return remote.concat(local.filter((e) => !seen.has(e.id)));
+  return remote.concat(local.filter((e) => !seen.has(e.id))).filter(countable);
 }
-function topList(mode) { const d = todayKey(); return allScores().filter((e) => e.day === d && e.mode === mode).sort(cmp(mode)).slice(0, 10); }
-function rankOf(r) { const d = todayKey(); const list = allScores().filter((e) => e.day === d && e.mode === r.mode); const c = cmp(r.mode); return list.filter((e) => c(e, r) < 0).length + 1; }
+function topList(mode, scope) { return scoresFor(mode, scope).sort(cmp(mode)).slice(0, 10); }
+function rankOf(r) { const c = cmp(r.mode); return scoresFor(r.mode, myScope()).filter((e) => c(e, r) < 0).length + 1; }
 function playersToday() { const p = store.get('stackfall.players.v1', {}); const l = p[todayKey()] || 0; if (cloudPlays) return Math.max(l, cloudPlays.length); if (FB.ok) { const d = todayKey(); return Math.max(l, FB.scores.filter((e) => e.day === d).length); } return l; }
 function countPlayer() {
   const p = store.get('stackfall.players.v1', {}); p[todayKey()] = (p[todayKey()] || 0) + 1; store.set('stackfall.players.v1', p);
@@ -4678,7 +4732,8 @@ function countPlayer() {
 }
 function addScore(name) {
   const r = lastResult; if (!r || r.saved) return null;
-  const e = { id: Date.now() + '-' + Math.floor(Math.random() * 1e6), day: todayKey(), mode: r.mode, name, score: r.score, time: r.time, lines: r.lines, level: r.level, ts: Date.now() };
+  const t = Math.round(srvNow());
+  const e = { id: t + '-' + Math.floor(Math.random() * 1e6), day: todayKey(), mode: r.mode, name, score: r.score, time: r.time, lines: r.lines, level: r.level, ts: t, round: r.round || 0, booth: !DB && isBooth() };
   const all = store.get(BOARD_KEY, []); all.push(e);
   if (all.length > 3000) all.splice(0, all.length - 3000);
   store.set(BOARD_KEY, all); r.saved = true;
@@ -4746,9 +4801,10 @@ function nameTimerTick() {
 }
 
 /* ---------- leaderboard screen ---------- */
-let leaderMode = 'ultra', leaderHi = null, leaderAfterGame = false, leaderTimer = null, liveSeen = -1e9, liveScore = 0;
+let leaderScope = 'all', leaderMode = 'ultra', leaderHi = null, leaderAfterGame = false, leaderTimer = null, liveSeen = -1e9, liveScore = 0;
 function showLeader(display, idle, mode, hiId, afterGame) {
   leaderDisplay = !!display; leaderIdle = !!idle; leaderMode = mode || S.featured; leaderHi = hiId || null; leaderAfterGame = !!afterGame;
+  leaderScope = afterGame ? myScope() : mainScope();
   $('#leaderBack').style.display = display ? 'none' : '';
   renderLeader(); show('leader');
   clearTimeout(leaderTimer);
@@ -4770,7 +4826,12 @@ function renderLeader() {
     b.addEventListener('click', () => { leaderMode = m; leaderHi = leaderHi; renderLeader(); b.focus(); });
     tabs.append(b);
   }
-  const list = topList(leaderMode); const sprint = leaderMode === 'sprint';
+  if (!boothOnly()) leaderScope = 'all';
+  else {
+    const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'scopeb'; sb.textContent = leaderScope === 'booth' ? 'Showing: booth' : 'Showing: everyone'; sb.setAttribute('aria-label', sb.textContent + '. Press to switch.');
+    sb.addEventListener('click', () => { leaderScope = leaderScope === 'booth' ? 'all' : 'booth'; renderLeader(); $('#lTabs .scopeb').focus(); }); tabs.append(sb);
+  }
+  const list = topList(leaderMode, leaderScope); const sprint = leaderMode === 'sprint';
   const rise = leaderMode === 'rise';
   const val = (e) => sprint ? fmtTime(e.time, true) : rise ? fmtTime(e.time) : fmtNum(e.score);
   const meta = (e, long) => sprint ? '40 lines' : rise ? (long ? fmtNum(e.score) + ' pts · ' + e.lines + ' lines' : e.lines + ' lines') : (long ? 'Level ' + e.level + ' · ' + e.lines + ' lines' : 'Lv ' + e.level);
@@ -4799,7 +4860,7 @@ function renderLeader() {
     rest.append(li);
   });
   if (leaderHi && !list.some((e) => e.id === leaderHi)) {
-    const all = allScores().filter((e) => e.day === todayKey() && e.mode === leaderMode).sort(cmp(leaderMode));
+    const all = scoresFor(leaderMode, leaderScope).sort(cmp(leaderMode));
     const idx = all.findIndex((e) => e.id === leaderHi);
     if (idx >= 0) { const e = all[idx]; const li = document.createElement('li'); li.style.boxShadow = 'inset 4px 0 0 var(--accent)'; li.innerHTML = '<span class="r1"></span><span class="r2"></span><span class="r3"></span><span class="r4"></span>'; li.children[0].textContent = String(idx + 1); li.children[1].textContent = e.name + ' (you)'; li.children[2].textContent = meta(e); li.children[3].textContent = val(e); rest.append(li); }
   }
@@ -4829,11 +4890,11 @@ function openSettings() {
   settingsFrom = currentScreen() === 'game' ? 'game' : currentScreen() === 'vs' ? 'vs' : 'title';
   $('#pause').classList.remove('on');
   ctlDevice = lastDevice;
-  renderSettings(); show('settings');
+  renderSettings(); show('settings'); cfgPoll(true);
   setTimeout(() => $('.snav button.on').focus(), 40);
 }
 function settingsBack() {
-  capture = null;
+  capture = null; lockBooth();
   if (settingsFrom === 'vs' && VS && !VS.over) { show('vs'); vsLayout(); $('#pause').classList.add('on'); return; }
   if (settingsFrom === 'game' && G && !G.over) { show('game'); if (G.mode !== 'tutorial') { G.paused = true; $('#pause').classList.add('on'); } else { G.paused = false; } layout(); }
   else goTitle();
@@ -4866,7 +4927,7 @@ function rowRange(key, title, help, min, max, step, fmt) {
 }
 function rowText(key, title, help, ph) {
   const id = 't-' + key;
-  const inp = el('input', { type: 'text', id, value: S[key] || '', placeholder: ph, maxlength: '60', style: 'min-height:44px;min-width:260px;padding:0 12px;background:var(--bg);border:1px solid var(--line2);border-radius:4px;color:var(--text);font-size:15px', on: { input: () => { S[key] = inp.value; saveSettings(); } } });
+  const inp = el('input', { type: 'text', id, value: S[key] || '', placeholder: ph, maxlength: key === 'qrUrl' ? '200' : '60', style: 'min-height:44px;min-width:260px;padding:0 12px;background:var(--bg);border:1px solid var(--line2);border-radius:4px;color:var(--text);font-size:15px', on: { input: () => { S[key] = inp.value; saveSettings(); } } });
   return el('div', { class: 'srow', style: 'flex-wrap:wrap' }, [el('label', { for: id }, [tcol(title, help)]), inp]);
 }
 function rowButton(title, help, label, fn, cls) {
@@ -4918,15 +4979,17 @@ function renderSettings() {
       rowToggle('lefty', 'Left-handed touch layout', 'Swap the move and rotate buttons.'),
       rowToggle('calm', 'Reduce shake and flashing', 'Turns off screen shake and softens row flashes and glows.'),
       rowToggle('ghost', 'Landing preview', 'Dashed outline showing where the piece will land.'),
-      rowSeg('speed', 'Starting speed', 'Slower starts help first-time players.', [['slow', 'Slow start'], ['normal', 'Normal'], ['fast', 'Level 5 start']]));
+      rowSeg('speed', 'Starting speed', 'Slower starts help first-time players. Points are the same either way.', [['slow', 'Slow start'], ['normal', 'Normal'], ['fast', 'Level 5 start']]));
   }
   if (settingsTab === 'audio') {
     add(rowRange('music', 'Music volume', 'The soundtrack speeds up and adds layers as the level rises.', 0, 100, 5, (v) => v + '%'),
       rowRange('sfx', 'Sound effects', 'Moves, drops, clears and callouts.', 0, 100, 5, (v) => v + '%'),
       rowToggle('mute', 'Mute everything', 'Handy for quiet venues.'));
   }
-  if (settingsTab === 'booth') {
-    add(el('div', { class: 'shead' }, [el('h2', { text: 'Booth setup' }), el('span', { style: 'font-size:13px;color:var(--muted)', text: 'For staff. Saved on this device.' })]),
+  if (settingsTab === 'booth' && staffLocked()) renderLocked(add);
+  else if (settingsTab === 'booth') {
+    renderStaff(add);
+    add(el('div', { class: 'shead' }, [el('h2', { text: 'Booth setup' }), el('span', { style: 'font-size:13px;color:var(--muted)', text: cfgState === 'claimed' && !DB ? 'Event name, QR link, prize, round length and big-screen mode are shared with every device.' : 'For staff. Saved on this device.' })]),
       rowText('eventName', 'Event name', 'Shown on the title screen and leaderboard.', 'e.g. Tech Expo 2026'),
       rowText('qrUrl', 'QR code link', 'The page the QR code opens. Your GitHub Pages link works for anyone; the claude.ai link needs sign-in.', 'https://ruminoxq.github.io/stackfall/'),
       rowToggle('qrTitle', 'Show QR on the title screen', 'A small "Play on your phone" code in the corner. It is always on the big-screen leaderboard.'),
@@ -4940,9 +5003,13 @@ function renderSettings() {
       rowSeg('featured', 'Big-screen leaderboard shows', 'Which mode the display screen ranks.', [['ultra', 'Booth round'], ['rise', 'Garbage race'], ['marathon', 'Marathon'], ['sprint', 'Sprint 40']]),
       rowButton('Big-screen leaderboard', 'Shows the leaderboard full screen on this device. For a separate TV, open this page on a second device or window and press Leaderboard.', 'Show leaderboard', () => { showLeader(true, false); goFull(); }),
       el('div', { class: 'srow' }, [tcol('Shared leaderboard', cloudScores ? 'Connected: every device signed in to this claude.ai page shares one leaderboard.' : FB.ok ? 'Connected to the online leaderboard (Firebase). Every device using this link shares one leaderboard.' : 'Not connected — scores are saved on this device only. Check the internet connection.')]),
-      rowButton('Clear today\'s scores', 'Removes every score saved today on this device.', 'Clear scores', (b) => {
-        if (b.dataset.armed) { const d = todayKey(); if (FB.ok && !DB) toastMsg('Online scores can only be removed in the Firebase console'); if (DB) { (cloudScores || []).forEach((e) => { try { DB.doc('scores/' + e.id).delete().catch(() => {}); } catch (x) {} }); (cloudPlays || []).forEach((id) => { try { DB.doc('plays/' + id).delete().catch(() => {}); } catch (x) {} }); } store.set(BOARD_KEY, store.get(BOARD_KEY, []).filter((e) => e.day !== d)); const p = store.get('stackfall.players.v1', {}); delete p[d]; store.set('stackfall.players.v1', p); broadcast({ type: 'scores' }); b.textContent = 'Cleared'; delete b.dataset.armed; }
-        else { b.dataset.armed = '1'; b.textContent = 'Press again to confirm'; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Clear scores'; } }, 4000); }
+      rowButton('Clear today\'s scores', !DB && isBooth() ? 'Starts today\'s boards again on every device.' : 'Removes every score saved today on this device.', 'Clear scores', async (b) => {
+        if (b.dataset.armed) {
+          const d = todayKey();
+          if (!DB && isBooth()) { if (!(await cfgPush({ clearBefore: Math.round(srvNow()), hidden: [] }))) { b.textContent = 'Clear scores'; delete b.dataset.armed; return; } }
+          if (DB) { (cloudScores || []).forEach((e) => { try { DB.doc('scores/' + e.id).delete().catch(() => {}); } catch (x) {} }); (cloudPlays || []).forEach((id) => { try { DB.doc('plays/' + id).delete().catch(() => {}); } catch (x) {} }); }
+          store.set(BOARD_KEY, store.get(BOARD_KEY, []).filter((e) => e.day !== d)); const p = store.get('stackfall.players.v1', {}); delete p[d]; store.set('stackfall.players.v1', p); broadcast({ type: 'scores' }); renderSettings(); toastMsg('Scores cleared');
+        } else { b.dataset.armed = '1'; b.textContent = 'Press again to confirm'; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Clear scores'; } }, 4000); }
       }, 'ghost'),
       rowButton('Reset all settings', 'Back to factory defaults (scores are kept).', 'Reset settings', () => { S = Object.assign({}, DEFAULTS); S.keys = normBinds(null, KEY_DEFAULTS); S.pad = normBinds(null, PAD_DEFAULTS); capture = null; saveSettings(); renderSettings(); toastMsg('Settings reset'); }, 'ghost'));
   }
@@ -4964,72 +5031,274 @@ function applySettings() {
 let DB = null, cloudScores = null, cloudPlays = null;
 /* ---------- shared leaderboard (Firebase Firestore over REST) ---------- */
 const KEEP_DAYS = 7; // scores older than this are removed by fbCleanup(); database rules only allow deleting scores this old
-const FB = { project: 'stackfall-b70b8', key: 'AIzaSyAL_6jGf9rP_B_KZ1GV8MQSq19RiHvNvi0', ok: false, scores: [], ids: new Set(), since: 0, day: '', busy: false, lastPoll: -1e9, fails: 0 };
-const fbBase = () => 'https://firestore.googleapis.com/v1/projects/' + FB.project + '/databases/(default)/documents';
-function fbStartOfDay() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+const FB = { project: 'stackfall-b70b8', key: 'AIzaSyAL_6jGf9rP_B_KZ1GV8MQSq19RiHvNvi0', ok: false, scores: [], ids: new Set(), since: '', day: '', busy: false, lastPoll: -1e9, fails: 0 };
+const fbDocs = () => 'projects/' + FB.project + '/databases/(default)/documents';
+const fbBase = () => 'https://firestore.googleapis.com/v1/' + fbDocs();
+const fbUrl = (tail) => fbBase() + tail + (tail.includes('?') ? '&' : '?') + 'key=' + FB.key;
+const fbStr = (v) => ({ stringValue: String(v) }), fbInt = (v) => ({ integerValue: String(Math.round(v)) });
+async function fbPost(tail, body) {
+  const r = await fetch(fbUrl(tail), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+/* writes one document; the database stamps `at` with its own clock, so a wrong clock on a device can't hide scores */
+async function fbWrite(path, fields, mustBeNew) {
+  const w = { update: { name: fbDocs() + '/' + path, fields }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] };
+  if (mustBeNew) w.currentDocument = { exists: false };
+  const j = await fbPost(':commit', { writes: [w] });
+  fbClock(j.commitTime);
+  return j;
+}
+/* difference between this device's clock and the server's, remembered for offline use */
+let srvOff = Number(store.get('stackfall.clock.v1', 0)) || 0;
+function srvNow() { return Date.now() + srvOff; }
+function fbClock(iso) {
+  const t = Date.parse(iso || ''); if (!t) return;
+  const off = t - Date.now();
+  if (Math.abs(off - srvOff) > 2000) { srvOff = Math.abs(off) < 1500 ? 0 : off; store.set('stackfall.clock.v1', srvOff); }
+}
+function fbStartOfDay() { const d = new Date(srvNow()); d.setHours(0, 0, 0, 0); return d.getTime(); }
 function fbParse(doc) {
   const f = doc.fields || {}; const n = (k) => Number((f[k] && (f[k].integerValue ?? f[k].doubleValue)) || 0); const s = (k) => (f[k] && f[k].stringValue) || '';
-  return { id: doc.name.split('/').pop(), day: s('day'), mode: s('mode'), name: s('name').slice(0, 12), score: n('score'), time: n('time'), lines: n('lines'), level: n('level') || 1, ts: n('ts') };
+  return { id: doc.name.split('/').pop(), day: s('day'), mode: s('mode'), name: s('name').slice(0, 12), score: n('score'), time: n('time'), lines: n('lines'), level: n('level') || 1, ts: n('ts'), round: n('round'), booth: !!(f.booth && f.booth.booleanValue) };
 }
 async function fbPoll(force) {
   if (DB || FB.busy) return;
   if (!force && (document.hidden || now() - FB.lastPoll < (FB.fails ? Math.min(120000, 15000 * FB.fails) : 15000))) return;
   FB.busy = true; FB.lastPoll = now();
-  const day = todayKey();
-  if (FB.day !== day) { FB.day = day; FB.scores = []; FB.ids = new Set(); FB.since = fbStartOfDay(); }
   try {
-    const body = { structuredQuery: { from: [{ collectionId: 'scores' }], where: { fieldFilter: { field: { fieldPath: 'ts' }, op: 'GREATER_THAN_OR_EQUAL', value: { integerValue: String(FB.since) } } }, orderBy: [{ field: { fieldPath: 'ts' } }], limit: 500 } };
-    const r = await fetch(fbBase() + ':runQuery?key=' + FB.key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) throw new Error('http ' + r.status);
-    const rows = await r.json();
-    let added = 0;
+    if (FB.day !== todayKey()) { FB.day = todayKey(); FB.scores = []; FB.ids = new Set(); FB.since = new Date(fbStartOfDay()).toISOString(); }
+    const day = FB.day;
+    const rows = await fbPost(':runQuery', { structuredQuery: { from: [{ collectionId: 'scores' }], where: { fieldFilter: { field: { fieldPath: 'at' }, op: 'GREATER_THAN_OR_EQUAL', value: { timestampValue: FB.since } } }, orderBy: [{ field: { fieldPath: 'at' } }], limit: 500 } });
+    let added = 0, count = 0, lastAt = '', read = '';
     for (const row of rows) {
+      read = row.readTime || read;
       if (!row.document) continue;
+      count++; const at = row.document.fields && row.document.fields.at; if (at && at.timestampValue) lastAt = at.timestampValue;
       const e = fbParse(row.document);
-      FB.since = Math.max(FB.since, e.ts);
       if (FB.ids.has(e.id) || e.day !== day || !MODES[e.mode] || !e.name) continue;
       FB.ids.add(e.id); FB.scores.push(e); added++;
     }
+    fbClock(read);
+    // carry on from the server's own time, with a few seconds of overlap so nothing slips through
+    if (count >= 500 && lastAt) FB.since = lastAt; else if (Date.parse(read)) FB.since = new Date(Date.parse(read) - 10000).toISOString();
     const was = FB.ok; FB.ok = true; FB.fails = 0;
     if (added || !was) onCloud();
   } catch (e) { FB.fails++; }
   FB.busy = false;
 }
-async function fbAdd(e) {
+/* scores wait here until the database confirms them, so losing the internet never loses a score */
+const OUTBOX = 'stackfall.outbox.v1';
+const out = { busy: false, next: 0, wait: 5000 };
+function fbAdd(e) {
   if (DB) return;
-  const fields = { day: { stringValue: e.day }, mode: { stringValue: e.mode }, name: { stringValue: e.name.slice(0, 12) }, score: { integerValue: String(Math.round(e.score)) }, time: { integerValue: String(Math.round(e.time)) }, lines: { integerValue: String(e.lines | 0) }, level: { integerValue: String(Math.max(1, e.level | 0)) }, ts: { integerValue: String(Math.round(e.ts)) }, expireAt: { timestampValue: new Date(e.ts + KEEP_DAYS * 86400000).toISOString() } };
-  try {
-    const r = await fetch(fbBase() + '/scores?documentId=' + encodeURIComponent(e.id) + '&key=' + FB.key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) });
-    if (!r.ok) throw new Error('http ' + r.status);
-    if (!FB.ids.has(e.id)) { FB.ids.add(e.id); FB.scores.push(Object.assign({}, e)); }
-    FB.ok = true; onCloud();
-  } catch (x) { toastMsg('No internet — score saved on this device only'); }
+  const q = store.get(OUTBOX, []); q.push(e); store.set(OUTBOX, q.slice(-300));
+  out.next = 0; out.wait = 5000; fbFlush(true);
 }
+async function fbFlush(tell) {
+  if (DB || out.busy || now() < out.next) return;
+  let q = store.get(OUTBOX, []); if (!q.length) return;
+  out.busy = true;
+  for (const e of q) {
+    let done = false;
+    if (srvNow() - e.ts > 23 * 3600000) done = true; // the database refuses scores more than a day old
+    else {
+      try {
+        const f = { day: fbStr(e.day), mode: fbStr(e.mode), name: fbStr(e.name.slice(0, 12)), score: fbInt(e.score), time: fbInt(e.time), lines: fbInt(e.lines | 0), level: fbInt(Math.max(1, e.level | 0)), ts: fbInt(e.ts), round: fbInt(e.round || 0) };
+        if (e.booth && BOOTH.key) { f.booth = { booleanValue: true }; f.proof = fbStr(await boothSign(['score', e.id, e.day, e.mode, e.name.slice(0, 12), Math.round(e.score), Math.round(e.time), e.round || 0])); }
+        await fbWrite('scores/' + encodeURIComponent(e.id), f, true); done = true;
+        if (!FB.ids.has(e.id)) { FB.ids.add(e.id); FB.scores.push(Object.assign({}, e)); }
+      } catch (x) { if (x.status === 409) done = true; else { if (tell) toastMsg('Score saved here. It will upload when the connection is back.'); out.next = now() + out.wait; out.wait = Math.min(60000, out.wait * 2); break; } }
+    }
+    if (done) store.set(OUTBOX, store.get(OUTBOX, []).filter((y) => y.id !== e.id));
+  }
+  out.busy = false; onCloud();
+}
+window.addEventListener('online', () => { out.next = 0; out.wait = 5000; fbFlush(); FB.fails = 0; fbPoll(true); cfgPoll(true); });
+setInterval(() => { fbFlush(); cfgPoll(); }, 5000);
 async function fbCleanup() {
   if (DB || FB.cleaning) return;
   const last = store.get('stackfall.cleanup.v1', 0);
   if (Date.now() - last < 3600000) return;
   FB.cleaning = true;
+  const sweep = async (col, field, value) => {
+    const rows = await fbPost(':runQuery', { structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op: 'LESS_THAN', value } }, orderBy: [{ field: { fieldPath: field } }], limit: 100, select: { fields: [{ fieldPath: field }] } } });
+    for (const row of rows) if (row.document) { try { await fetch('https://firestore.googleapis.com/v1/' + row.document.name + '?key=' + FB.key, { method: 'DELETE' }); } catch (e) {} }
+  };
   try {
-    const cut = Date.now() - KEEP_DAYS * 86400000 - 60000;
-    const body = { structuredQuery: { from: [{ collectionId: 'scores' }], where: { fieldFilter: { field: { fieldPath: 'ts' }, op: 'LESS_THAN', value: { integerValue: String(cut) } } }, orderBy: [{ field: { fieldPath: 'ts' } }], limit: 100, select: { fields: [{ fieldPath: 'ts' }] } } };
-    const r = await fetch(fbBase() + ':runQuery?key=' + FB.key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) throw new Error('http ' + r.status);
-    const rows = await r.json();
-    for (const row of rows) {
-      if (!row.document) continue;
-      try { await fetch('https://firestore.googleapis.com/v1/' + row.document.name + '?key=' + FB.key, { method: 'DELETE' }); } catch (e) {}
-    }
+    await sweep('scores', 'ts', fbInt(srvNow() - KEEP_DAYS * 86400000 - 60000));
+    await sweep('rooms', 'at', { timestampValue: new Date(srvNow() - 7200000).toISOString() });
     store.set('stackfall.cleanup.v1', Date.now());
   } catch (e) {}
   FB.cleaning = false;
 }
 function onCloud() { const sc = currentScreen(); if (sc === 'leader') renderLeader(); if (sc === 'title') renderTitle(); }
+
+/* ---------- booth devices, staff PIN, shared booth settings ----------
+   One secret booth key lives in the database where nobody can read it. Staff devices keep a copy.
+   Scores and booth settings from staff devices are signed with it, and the database checks the signature. */
+const BOOTH = { key: store.get('stackfall.booth.v1', ''), unlocked: false, tries: 0, waitTill: 0, showCode: false };
+let CFG = store.get('stackfall.cfg.v1', null); // { ts, data, proof } exactly as published
+let cfgState = CFG ? 'claimed' : 'unknown', cfgLast = -1e9, cfgBusy = false, cfgD = {};
+const SHARED = ['eventName', 'prize', 'roundSec', 'featured', 'qrUrl'];
+const LOCK = 'stackfall.lock.v1'; // PIN used on the claude.ai copy, which can't reach the database
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+const boothSign = (parts) => sha(BOOTH.key + '|' + parts.join('|'));
+const isBooth = () => !!BOOTH.key;
+const boothOnly = () => !DB && cfgState === 'claimed' && cfgD.boothOnly !== false;
+function newKey() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(20))].map((b) => A[b % 32]).join(''); }
+const prettyKey = (k) => (k.match(/.{1,4}/g) || []).join('-');
+const cleanKey = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+function cfgParse() { try { cfgD = CFG ? JSON.parse(CFG.data) || {} : {}; } catch (e) { cfgD = {}; } }
+cfgParse();
+const cfgGood = async (key, c) => c.proof === await sha(key + '|config|' + c.ts + '|' + c.data);
+function cfgApply() {
+  let ch = false;
+  for (const k of SHARED) if (cfgD[k] !== undefined && typeof cfgD[k] === typeof DEFAULTS[k] && S[k] !== cfgD[k]) { S[k] = cfgD[k]; ch = true; }
+  S.roundSec = clamp(S.roundSec | 0, 30, 600); if (!['ultra', 'rise', 'marathon', 'sprint'].includes(S.featured)) S.featured = 'ultra';
+  if (ch) { store.set('stackfall.settings.v1', S); try { renderQRs(); } catch (e) {} }
+  onCloud();
+}
+async function cfgPoll(force) {
+  if (DB || cfgBusy || document.hidden || cfgT) return;
+  if (!force && now() - cfgLast < 30000) return;
+  cfgBusy = true; cfgLast = now();
+  try {
+    const c = await cfgFetch();
+    if (!c) { if (cfgState === 'unknown') { cfgState = 'open'; if (currentScreen() === 'settings' && settingsTab === 'booth') renderSettings(); } }
+    else {
+      if (!CFG || c.ts !== CFG.ts || c.proof !== CFG.proof) {
+        const was = cfgState; CFG = c; cfgState = 'claimed'; cfgParse(); store.set('stackfall.cfg.v1', CFG);
+        if (BOOTH.key && !(await cfgGood(BOOTH.key, c))) { BOOTH.key = ''; BOOTH.unlocked = false; store.set('stackfall.booth.v1', ''); }
+        cfgApply();
+        if (was !== 'claimed' && currentScreen() === 'settings' && settingsTab === 'booth') renderSettings();
+      }
+    }
+  } catch (e) {}
+  cfgBusy = false;
+}
+/* publish booth settings; `patch` changes non-setting parts such as hidden scores */
+async function cfgFetch() {
+  const r = await fetch(fbUrl('/config/booth')); if (r.status === 404) return null; if (!r.ok) throw new Error('http ' + r.status);
+  const f = (await r.json()).fields; return { ts: Number(f.ts.integerValue), data: f.data.stringValue, proof: f.proof.stringValue };
+}
+async function cfgPush(patch) {
+  if (!BOOTH.key) return false;
+  const mine = {}; for (const k of SHARED) if (S[k] !== cfgD[k]) mine[k] = S[k];
+  try { const c = await cfgFetch(); if (c && (!CFG || c.ts > CFG.ts) && await cfgGood(BOOTH.key, c)) { CFG = c; cfgParse(); } } catch (e) {} // start from the newest version
+  const d = Object.assign({}, cfgD, mine); Object.assign(d, typeof patch === 'function' ? patch(d) : patch || {});
+  const c = { ts: Math.max(Math.round(srvNow()), (CFG ? CFG.ts : 0) + 1), data: JSON.stringify(d) };
+  c.proof = await boothSign(['config', c.ts, c.data]);
+  try {
+    await fbWrite('config/booth', { ts: fbInt(c.ts), data: fbStr(c.data), proof: fbStr(c.proof) });
+    CFG = c; cfgState = 'claimed'; cfgParse(); store.set('stackfall.cfg.v1', CFG); cfgApply(); return true;
+  } catch (e) { toastMsg('Not shared with other devices yet. Check the internet.'); return false; }
+}
+let cfgT = 0;
+function cfgChanged() { // called after any setting changes
+  if (!BOOTH.key || !BOOTH.unlocked || cfgState !== 'claimed') return;
+  if (SHARED.every((k) => S[k] === cfgD[k])) return;
+  clearTimeout(cfgT); cfgT = setTimeout(async () => { await cfgPush(); cfgT = 0; }, 900);
+}
+const hiddenIds = () => new Set(cfgD.hidden || []);
+function countable(e) { // removed by staff?
+  return !(cfgD.hidden || []).includes(e.id) && !((cfgD.clearBefore || 0) > (e.ts || 0));
+}
+/* scope: 'booth' = scores made on booth devices (these count for the prize), 'all' = everyone */
+const mainScope = () => (boothOnly() ? 'booth' : 'all');
+const myScope = () => (boothOnly() && isBooth() ? 'booth' : 'all');
+function scoresFor(mode, scope) {
+  const d = todayKey(), b = (scope || mainScope()) === 'booth';
+  // rounds of different lengths never share a board
+  return allScores().filter((e) => e.day === d && e.mode === mode && (!b || e.booth) && (mode !== 'ultra' || (e.round || 0) === S.roundSec));
+}
+
+/* ----- staff screens ----- */
+function pinRow(title, help, label, fn, opt) {
+  opt = opt || {};
+  const id = 'pin-' + Math.random().toString(36).slice(2, 7);
+  const inp = el('input', { type: opt.code ? 'text' : 'password', id, inputmode: opt.code ? 'text' : 'numeric', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: opt.code ? '30' : '8', class: 'pinin', placeholder: opt.code ? 'XXXX-XXXX-XXXX-XXXX-XXXX' : '4 to 8 digits' });
+  const err = el('span', { class: 'pinerr', role: 'alert' });
+  const b = el('button', { type: 'button', class: 'btn primary', text: label });
+  const go = async () => { if (b.disabled) return; b.disabled = true; err.textContent = ''; try { const m = await fn(inp.value.trim()); if (m) err.textContent = m; } catch (e) { err.textContent = 'That did not work. Check the internet and try again.'; } b.disabled = false; };
+  b.addEventListener('click', go); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  const t = tcol(title, help); t.append(err);
+  return el('div', { class: 'srow', style: 'flex-wrap:wrap' }, [el('label', { for: id, style: 'flex:1 1 240px' }, [t]), el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [inp, b])]);
+}
+const okPin = (p) => /^\d{4,8}$/.test(p);
+const pinHash = (p) => boothSign(['pin', p]);
+async function claimBooth(pin) {
+  if (!okPin(pin)) return 'Use 4 to 8 digits.';
+  if (DB) { const salt = newKey(); store.set(LOCK, { salt, hash: await sha(salt + '|' + pin) }); BOOTH.unlocked = true; renderSettings(); toastMsg('Staff PIN set on this device'); return ''; }
+  if (BOOTH.key && await cfgPush({ pin: await pinHash(pin), boothOnly: true, hidden: [] })) { BOOTH.unlocked = true; BOOTH.showCode = true; renderSettings(); return ''; } // finish an interrupted setup
+  const key = newKey();
+  try { await fbWrite('private/booth', { key: fbStr(key) }, true); }
+  catch (e) { return e.status === 409 || e.status === 400 ? 'This booth is already set up. Enter its booth code instead.' : e.status === 403 ? 'The database is not ready for this yet, or the booth is already set up.' : 'No connection. Try again when online.'; }
+  BOOTH.key = key; store.set('stackfall.booth.v1', key); BOOTH.unlocked = true; BOOTH.showCode = true;
+  const ok = await cfgPush({ pin: await pinHash(pin), boothOnly: true, hidden: [] });
+  renderSettings(); return ok ? '' : 'Almost done, but the connection dropped. Press the button again.';
+}
+async function joinBooth(code) {
+  const key = cleanKey(code); if (key.length !== 20) return 'Booth codes have 20 letters and numbers.';
+  await cfgPoll(true); if (!CFG) return 'No connection. Try again when online.';
+  if (!(await cfgGood(key, CFG))) return 'That code is not right.';
+  BOOTH.key = key; store.set('stackfall.booth.v1', key); BOOTH.unlocked = true; renderSettings(); toastMsg('This is now a booth device'); return '';
+}
+async function unlockBooth(pin) {
+  const left = Math.ceil((BOOTH.waitTill - now()) / 1000); if (left > 0) return 'Too many tries. Wait ' + left + ' seconds.';
+  const lk = DB ? store.get(LOCK, null) : null;
+  const ok = DB ? lk && await sha(lk.salt + '|' + pin) === lk.hash : await pinHash(pin) === cfgD.pin;
+  if (ok) { BOOTH.unlocked = true; BOOTH.tries = 0; renderSettings(); return ''; }
+  if (++BOOTH.tries >= 5) { BOOTH.tries = 0; BOOTH.waitTill = now() + 30000; }
+  return 'Wrong PIN.';
+}
+const staffLocked = () => (DB ? !!store.get(LOCK, null) : cfgState === 'claimed') && !BOOTH.unlocked;
+function lockBooth() { BOOTH.unlocked = false; BOOTH.showCode = false; }
+function renderLocked(add) {
+  add(el('div', { class: 'shead' }, [el('h2', { text: 'Staff only' }), el('span', { style: 'font-size:13px;color:var(--muted)', text: 'Booth settings are locked.' })]));
+  if (DB || isBooth()) add(pinRow('Staff PIN', 'Opens the booth settings until you leave this screen.', 'Unlock', unlockBooth));
+  if (!DB) add(pinRow(isBooth() ? 'Forgot the PIN?' : 'Make this a booth device', isBooth() ? 'Enter the booth code, then set a new PIN.' : 'Enter the booth code from a device that is already set up. Scores from this device will then count for the prize.', isBooth() ? 'Use code' : 'Join booth', joinBooth, { code: true }));
+}
+function renderStaff(add) {
+  if (DB) {
+    if (!store.get(LOCK, null)) add(pinRow('Lock booth settings', 'Choose a staff PIN so visitors can\'t change these settings.', 'Set PIN', claimBooth));
+    else add(rowButton('Staff PIN', 'Booth settings lock again when you leave this screen.', 'Remove PIN', () => { store.set(LOCK, null); renderSettings(); }, 'ghost'));
+    return;
+  }
+  if (cfgState === 'open') { add(pinRow('Set up your booth', 'Do this before the event. Choose a staff PIN: it locks these settings, shares them with every device, and makes only booth devices count for the prize.', 'Set up booth', claimBooth)); return; }
+  if (cfgState !== 'claimed') { add(el('div', { class: 'srow' }, [tcol('Booth lock', 'Connect to the internet to set up or check the staff lock.')])); cfgPoll(true); return; }
+  const code = el('b', { class: 'mono boothcode', text: BOOTH.showCode ? prettyKey(BOOTH.key) : '••••-••••-••••-••••-••••' });
+  const row = rowButton('Booth code', 'Enter this on each extra booth device, under Settings → Booth. Write it down and keep it private: it is also how you reset a forgotten PIN.', BOOTH.showCode ? 'Hide' : 'Show', () => { BOOTH.showCode = !BOOTH.showCode; renderSettings(); }, 'ghost');
+  row.insertBefore(code, row.lastChild); add(row);
+  const seg = el('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Which scores count' });
+  for (const [v, l] of [[true, 'Booth devices only'], [false, 'Everyone']]) seg.append(el('button', { type: 'button', role: 'radio', 'aria-checked': String((cfgD.boothOnly !== false) === v), text: l, on: { click: async () => { await cfgPush({ boothOnly: v }); renderSettings(); } } }));
+  add(el('div', { class: 'srow', style: 'flex-wrap:wrap' }, [tcol('Main leaderboard counts', 'Phone scores stay on a separate practice board, so they can\'t win the prize.'), seg]));
+  add(pinRow('Change staff PIN', 'Works on every booth device within a minute.', 'Change', async (p) => { if (!okPin(p)) return 'Use 4 to 8 digits.'; if (await cfgPush({ pin: await pinHash(p) })) { renderSettings(); toastMsg('PIN changed'); } return ''; }));
+  // moderation
+  const today = store.get(BOARD_KEY, []).filter((e) => !FB.ids.has(e.id)).concat(FB.scores).filter((e) => e.day === todayKey() && !((cfgD.clearBefore || 0) > e.ts)).sort((a, b) => b.ts - a.ts);
+  const hid = hiddenIds();
+  const box = el('div', { class: 'modlist' });
+  for (const e of today.slice(0, 60)) {
+    const h = hid.has(e.id);
+    const b = el('button', { type: 'button', class: 'btn ghost', text: h ? 'Show again' : 'Hide', 'aria-label': (h ? 'Show ' : 'Hide ') + e.name });
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      const live = new Set(today.map((x) => x.id)); await cfgPush((d) => { const n = new Set((d.hidden || []).filter((x) => live.has(x))); if (h) n.delete(e.id); else n.add(e.id); return { hidden: [...n].slice(-150) }; }); renderSettings();
+    });
+    box.append(el('div', { class: h ? 'off' : '' }, [el('span', { class: 'n', text: e.name }), el('span', { class: 'm', text: MODES[e.mode].board + ' · ' + scoreVal(e.mode, e) + (e.booth ? '' : ' · phone') }), b]));
+  }
+  if (!today.length) box.append(el('p', { text: 'No scores saved today.' }));
+  add(el('div', { class: 'srow', style: 'flex-direction:column;align-items:stretch' }, [tcol('Today\'s scores', 'Hide a bad name or a suspicious score. It disappears from every device within a minute.'), box]));
+  add(rowButton('Remove this device from the booth', 'Its new scores will no longer count for the prize. You need the booth code to add it back.', 'Remove', (b) => {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Press again to confirm'; return; }
+    BOOTH.key = ''; store.set('stackfall.booth.v1', ''); lockBooth(); renderSettings();
+  }, 'ghost'));
+}
 async function cloudInit(tries) {
   try {
     if (!window.claude || !window.claude.use) { if (tries < 5) setTimeout(() => cloudInit(tries + 1), 1000); return; }
     const db = await window.claude.use('db'); if (!db) return;
-    DB = db; const d = todayKey();
+    DB = db; cfgD = {}; CFG = null; const d = todayKey();
     db.collection('scores').where('day', '==', d).limit(1000).onSnapshot((snap) => { cloudScores = snap.docs.map((x) => Object.assign({}, x.data(), { id: x.id })); onCloud(); }, () => {});
     db.collection('plays').where('day', '==', d).limit(1000).onSnapshot((snap) => { cloudPlays = snap.docs.map((x) => x.id); onCloud(); }, () => {});
   } catch (e) { DB = null; }
@@ -5076,18 +5345,20 @@ function vsBuildDom() {
     <div class="vskeys"><div id="vsKeys0">${keys(0)}</div><div id="vsKeys1">${keys(1)}</div><div id="vsOnlineNote" style="display:none;grid-column:span 2;text-align:center">Use either keyboard layout or any controller.</div></div>
     <div id="vsCount" aria-live="assertive"></div>`;
   document.body.insertBefore(sec, $('#pause'));
+  bindGestures($('#vsp0 .vbw'));
 
   const setup = document.createElement('section');
   setup.id = 'vsSetup'; setup.className = 'screen center'; setup.setAttribute('aria-labelledby', 'vssH');
   setup.innerHTML = `
     <div class="ov" style="width:min(780px,100%)">
       <span class="lbl" style="color:var(--accent)">1V1 VERSUS</span>
-      <h1 id="vssH" style="font-size:clamp(40px,6vw,64px)">Two players, one screen</h1>
+      <h1 id="vssH" style="font-size:clamp(40px,6vw,64px)">Go head to head</h1>
       <p class="tag" style="font-size:17px">Clear lines to send garbage rows to your opponent. Clearing also blocks garbage coming your way. Whoever tops out loses. If time runs out, the higher score wins.</p>
       <div class="srow" style="flex-wrap:wrap"><div class="t"><b>Time limit</b><span>Length of the match</span></div><div class="seg" role="radiogroup" aria-label="Time limit" id="vsTimeSeg"></div></div>
-      <div class="vsetgrid" id="vsSetGrid"></div>
+      <div class="srow" style="flex-wrap:wrap"><div class="t"><b>Play the computer</b><span>No partner needed. Pick how tough it is.</span></div><div class="seg"><button type="button" data-act="cpuEasy">Easy</button><button type="button" data-act="cpuMedium">Medium</button><button type="button" data-act="cpuHard">Hard</button></div></div>
  <div class="srow" style="flex-wrap:wrap"><div class="t"><b>Online · two devices</b><span id="olNote">Each player on their own device, joined by a 4-letter code.</span></div><div class="seg"><button type="button" data-act="olCreate">Create match</button><button type="button" data-act="olJoin">Join with code</button></div></div>
-      <p id="vsNarrow" style="margin:0;color:#FB7185;font-size:14px;display:none">This screen is narrow — versus works best on a laptop, PC or a tablet held sideways.</p>
+      <div class="vsetgrid" id="vsSetGrid"></div>
+      <p id="vsNarrow" style="margin:0;color:#FB7185;font-size:14px;display:none">This screen is too narrow for two players side by side. Play the computer, or play online on two devices.</p>
       <div class="btnrow"><button class="btn primary big" data-act="vsStart">Start same-screen match</button><button class="btn ghost big" data-act="vsMenu">Back</button></div>
     </div>`;
   document.body.insertBefore(setup, $('#pause'));
@@ -5127,9 +5398,9 @@ function openVsSetup() {
     seg.append(b);
   }
   renderVsSetGrid();
-  $('#vsNarrow').style.display = window.innerWidth < 760 ? '' : 'none';
+  { const nar = window.innerWidth < 760; $('#vsNarrow').style.display = nar ? '' : 'none'; $('#vsSetGrid').style.display = nar ? 'none' : ''; $('#vsSetup [data-act="vsStart"]').style.display = nar ? 'none' : ''; }
   show('vsSetup');
-  setTimeout(() => $('#vsSetup [data-act="vsStart"]').focus(), 40);
+  setTimeout(() => $(window.innerWidth < 760 ? '#vsSetup [data-act="cpuEasy"]' : '#vsSetup [data-act="vsStart"]').focus({ preventScroll: true }), 40);
 }
 function renderVsSetGrid() {
   const g = $('#vsSetGrid'); if (!g) return;
@@ -5149,8 +5420,12 @@ function renderVsSetGrid() {
 window.addEventListener('gamepadconnected', () => { if (currentScreen() === 'vsSetup') renderVsSetGrid(); });
 window.addEventListener('gamepaddisconnected', () => { if (currentScreen() === 'vsSetup') renderVsSetGrid(); });
 
+let vsKind = '';
+function startCpu(level) { startVs({ cpu: level }); }
 function startVs(opts) {
   opts = opts || {};
+  const kind = opts.online ? 'online' : opts.cpu || 'local';
+  if (kind !== vsKind) { vsKind = kind; vsTally[0] = vsTally[1] = 0; }
   resetPauseUi();
   if (VS && VS.online && !opts.online) { openLobbyAgain(); return; }
   audioInit(); vsBuildDom();
@@ -5159,7 +5434,7 @@ function startVs(opts) {
   const rnd = opts.seed != null ? mulberry32(opts.seed) : Math.random;
   const seqAt = (k) => { while (seq.length <= k) { const bag = ['I', 'O', 'T', 'S', 'Z', 'J', 'L']; for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } seq.push(...bag); } return seq[k]; };
   VS = {
-    players: [], time: 0, limit: opts.limit || S.vsSec * 1000, countdown: 1800, paused: false, over: false, cs: 24, online: !!opts.online, presT: 0,
+    players: [], time: 0, limit: opts.limit || S.vsSec * 1000, countdown: 1800, paused: false, over: false, cs: 24, online: !!opts.online, cpu: opts.cpu || '', solo: !!(opts.online || opts.cpu), presT: 0,
     live() { return !this.paused && !this.over && this.countdown <= 0; },
     send(g, n) {
       g.stats.sent += n;
@@ -5194,26 +5469,33 @@ function startVs(opts) {
     while (g.queue.length < 6) refill();
     g.vs = VS; g.held = { left: false, right: false, soft: false }; g.das = { dir: 0, t: 0, acc: 0 };
     g.garbageIn = []; g.stats.sent = 0;
-    g.ui = { callout: $('.callout', root), padIndex: i, t: 0, amp: 0 };
+    g.ui = { callout: $('.callout', root), padIndex: opts.cpu ? (i ? 99 : 0) : i, t: 0, amp: 0 };
     g.running = true; g.countdown = 0;
     spawn();
     const cvs = $('.vcv', root);
-    VS.players.push({ i, g, root, cv: cvs, ctx: cvs.getContext('2d'), wrap: $('.vbw', root), src: { kb: {}, pad: {} }, padPrev: [], stickU: false, sig: '', meterFlash: 0 });
+    VS.players.push({ i, g, root, cv: cvs, ctx: cvs.getContext('2d'), wrap: $('.vbw', root), src: { kb: {}, pad: {}, touch: {} }, padPrev: [], stickU: false, sig: '', meterFlash: 0, ai: opts.cpu && i === 1 ? {} : null });
     $('.callout', root).innerHTML = ''; $('.vko', root).style.display = 'none';
   });
   G = VS.players[0].g;
-  $('#vsName0').textContent = VS.online ? 'YOU' : 'PLAYER 1';
-  $('#vsName1').textContent = VS.online ? 'OPPONENT' : 'PLAYER 2';
-  $('#vsKeys1').style.display = VS.online ? 'none' : '';
-  $('#vsOnlineNote').style.display = VS.online ? '' : 'none';
+  $('#vsName0').textContent = VS.solo ? 'YOU' : 'PLAYER 1';
+  $('#vsName1').textContent = VS.online ? 'RIVAL' : VS.cpu ? 'CPU' : 'PLAYER 2';
+  $('#vsKeys1').style.display = VS.solo ? 'none' : '';
+  $('#vsOnlineNote').style.display = VS.solo ? '' : 'none';
   $('#vsWins0').textContent = vsTally[0] || vsTally[1] ? 'WINS ' + vsTally[0] : '';
   $('#vsWins1').textContent = vsTally[0] || vsTally[1] ? 'WINS ' + vsTally[1] : '';
-  show('vs'); vsLayout();
+  if (opts.startAt) VS.countdown = clamp(opts.startAt - srvNow(), 600, 6000);
+  $('#vs').append($('#touch'));
+  show('vs'); vsLayout(); requestAnimationFrame(vsLayout);
   musicStart();
 }
 function vsLayout() {
   if (!VS || currentScreen() !== 'vs') return;
+  layout(); // refreshes the phone / short classes and touch button size
   const vs = $('#vs'), compact = window.innerWidth < 760, shortv = window.innerHeight < 560;
+  const focus = VS.solo && (compact || document.body.classList.contains('touch'));
+  vs.classList.toggle('focus', focus);
+  if (focus) { vs.classList.remove('stack', 'narrow', 'noKeys'); vs.classList.toggle('compact', compact); vs.classList.toggle('shortv', shortv); vsFocusLayout(vs); return; }
+  VS.players.forEach((p) => { p.cs = 0; });
   // tall narrow screen (phone upright): put the two boards one above the other
   const stack = compact && window.innerHeight > window.innerWidth * 1.2;
   const narrow = compact && !stack;
@@ -5253,10 +5535,25 @@ function vsLayout() {
     p.sig = '';
   }
 }
+// one player on this device: a big board for you, a small live view of the opponent beside it
+function vsFocusLayout(vs) {
+  const main = $('.vsmain', vs), dpr = window.devicePixelRatio || 1, r = main.getBoundingClientRect();
+  const availH = Math.min(r.height, window.innerHeight - r.top - 6) - 10, availW = Math.min(main.clientWidth, window.innerWidth - 16);
+  const small = availH < 380 || availW < 340 ? 6 : 8;
+  const cs = clamp(Math.floor(Math.min((availW - 10 * small - 44) / 10, availH / 20)), 8, 44);
+  const sizes = [cs, Math.min(Math.max(small, Math.floor(cs * 0.36)), 14)];
+  vs.style.setProperty('--oppW', sizes[1] * 10 + 12 + 'px'); vs.style.setProperty('--oppH', sizes[1] * 20 + 12 + 'px');
+  VS.cs = cs;
+  VS.players.forEach((p, i) => {
+    const c = p.cs = sizes[i];
+    p.cv.width = c * W * dpr; p.cv.height = c * 20 * dpr; p.cv.style.width = c * W + 'px'; p.cv.style.height = c * 20 + 'px';
+    p.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); $('.vmeter', p.root).style.height = c * 20 + 'px'; p.sig = '';
+  });
+}
 function vsHeld(p, src, name, val) {
   const g = p.g; p.src[src][name] = val;
   const was = g.held[name];
-  g.held[name] = !!(p.src.kb[name] || p.src.pad[name]);
+  g.held[name] = !!(p.src.kb[name] || p.src.pad[name] || p.src.touch[name]);
   const prev = G; G = g;
   if (g.held[name] && !was) onHoldPress(name);
   if (!g.held[name] && was && (name === 'left' || name === 'right')) {
@@ -5266,7 +5563,7 @@ function vsHeld(p, src, name, val) {
   G = prev;
 }
 function vsAct(p, a) { const prev = G; G = p.g; act(a); G = prev; }
-function vsReleaseAll() { if (!VS) return; for (const p of VS.players) if (!p.remote) for (const s of ['kb', 'pad']) for (const k in HOLDABLE) vsHeld(p, s, k, false); }
+function vsReleaseAll() { if (!VS) return; for (const p of VS.players) if (!p.remote && !p.ai) for (const s of ['kb', 'pad', 'touch']) for (const k in HOLDABLE) vsHeld(p, s, k, false); }
 function vsKey(e, down) {
   if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); if (down && !e.repeat) vsPause(); return; }
   if (!VS) return;
@@ -5274,7 +5571,7 @@ function vsKey(e, down) {
     const a = VS_KEYS[i][e.code];
     if (!a) continue;
     if (VS.paused || $('#pause').classList.contains('on')) return;
-    if (VS.online) i = 0;
+    if (VS.solo) i = 0;
     e.preventDefault();
     if (down) setDevice('keyboard');
     if (e.repeat) return;
@@ -5288,8 +5585,8 @@ function vsPollPads() {
   const pads = connectedPads();
   if ($('#pause').classList.contains('on')) return;
   VS.players.forEach((p, i) => {
-    if (p.remote) return;
-    const pad = VS.online ? pads.find((x) => x.buttons.some((b) => b.pressed)) || pads[0] : pads[i]; if (!pad) return;
+    if (p.remote || p.ai) return;
+    const pad = VS.solo ? pads.find((x) => x.buttons.some((b) => b.pressed)) || pads[0] : pads[i]; if (!pad) return;
     const b = pad.buttons.map((x) => x.pressed || x.value > 0.5);
     const dz = S.dead / 100, ax = pad.axes[0] || 0, ay = pad.axes[1] || 0, sx = Math.max(dz, 0.5);
     if (b.some(Boolean)) setDevice('controller');
@@ -5342,16 +5639,16 @@ function vsTick(dt) {
   vsPollPads();
   const cd = $('#vsCount');
   if (!VS.paused && !VS.over && VS.countdown > 0) {
-    const before = Math.ceil(VS.countdown / 600);
+    const before = Math.min(3, Math.ceil(VS.countdown / 600));
     VS.countdown -= dt;
-    const after = Math.ceil(VS.countdown / 600);
+    const after = Math.min(3, Math.ceil(VS.countdown / 600));
     if (VS.countdown <= 0) { cd.style.display = 'none'; sfx('go'); }
     else { cd.style.display = 'flex'; cd.textContent = after; if (after !== before) sfx('count'); }
   }
   if (VS.online) olSync(dt);
   if (VS.live() && !VS.timeUp) {
     VS.time += dt;
-    for (const p of VS.players) { if (p.remote) continue; G = p.g; if (!G.over) update(dt); if (VS.over) break; }
+    for (const p of VS.players) { if (p.remote) continue; G = p.g; quiet = !!p.ai; try { if (p.ai) cpuTick(p, dt); if (!G.over && !VS.over) update(dt); } finally { quiet = false; } if (VS.over) break; }
     if (!VS.over && VS.time >= VS.limit && VS.online) { VS.time = VS.limit; VS.timeUp = true; olTimeUp(); }
     else if (!VS.over && VS.time >= VS.limit) {
       VS.time = VS.limit;
@@ -5362,10 +5659,10 @@ function vsTick(dt) {
   for (const p of VS.players) {
     G = p.g;
     updateShake(dt, G.ui, p.wrap);
-    render(p.ctx, VS.cs);
+    render(p.ctx, p.cs || VS.cs);
     vsHud(p, dt);
   }
-  G = VS.online ? VS.players[0].g : VS.players.reduce((a, p) => (p.g.level > a.level ? p.g : a), VS.players[0].g);
+  G = VS.solo ? VS.players[0].g : VS.players.reduce((a, p) => (p.g.level > a.level ? p.g : a), VS.players[0].g);
   const left = Math.max(0, VS.limit - VS.time);
   setTxt('vsTime', fmtTime(left + 999));
   $('#vsTime').classList.toggle('urgent', left < 10000 && !VS.over);
@@ -5376,16 +5673,17 @@ function vsHud(p, dt) {
   $('.vl', r).textContent = g.lines; $('.vsent', r).textContent = g.stats.sent; $('.vcombo', r).textContent = g.combo > 0 ? '×' + g.combo : '—';
   const inc = g.remote ? (g.inc || 0) : g.garbageIn.reduce((s, q) => s + q.n, 0);
   const m = $('.vmeter i', r);
-  m.style.height = Math.min(20, inc) * VS.cs + 'px';
+  m.style.height = Math.min(20, inc) * (p.cs || VS.cs) + 'px';
   if (p.meterFlash > 0) { p.meterFlash -= dt; m.style.background = '#FFFFFF'; } else m.style.background = '';
   const sig = g.queue.slice(0, 4).join('') + g.hold + g.holdUsed + VS.cs + S.patterns + S.contrast;
   if (p.sig !== sig) {
     p.sig = sig;
     const prev = G; G = g;
-    drawMini($('.vhold', r), g.hold, $('#vs').classList.contains('narrow') ? 8 : 14);
+    const tiny = $('#vs').classList.contains('narrow') || (p.cs && $('#vs').classList.contains('shortv'));
+    drawMini($('.vhold', r), g.hold, tiny ? 8 : 14);
     const nl = $('.vnext', r);
     while (nl.children.length < 4) nl.append(document.createElement('canvas'));
-    [...nl.children].forEach((c, k) => drawMini(c, g.queue[k], $('#vs').classList.contains('narrow') ? (k === 0 ? 8 : 7) : (k === 0 ? 14 : 11)));
+    [...nl.children].forEach((c, k) => drawMini(c, g.queue[k], tiny ? (k === 0 ? 8 : 7) : (k === 0 ? 14 : 11)));
     G = prev;
   }
 }
@@ -5401,8 +5699,8 @@ function showVsOver(winner, why, res) {
   if (!VS) return;
   $('#vsoBadge').textContent = why === 'time' ? "TIME'S UP" : why === 'left' ? 'FORFEIT' : 'KNOCKOUT';
   $('#vsoBadge').style.background = winner >= 0 ? VS_COLORS[winner] : 'var(--text)';
-  const nm = (i) => VS.online ? (i === 0 ? 'You' : 'Your opponent') : 'Player ' + (i + 1);
-  $('#vsoH').textContent = winner >= 0 ? (VS.online ? (winner === 0 ? 'You win!' : 'You lose') : 'Player ' + (winner + 1) + ' wins!') : "It's a draw!";
+  const nm = (i) => VS.solo ? (i === 0 ? 'You' : VS.cpu ? 'The computer' : 'Your opponent') : 'Player ' + (i + 1);
+  $('#vsoH').textContent = winner >= 0 ? (VS.solo ? (winner === 0 ? 'You win!' : 'You lose') : 'Player ' + (winner + 1) + ' wins!') : "It's a draw!";
   $('#vsoWhy').textContent = (why === 'time'
     ? (winner >= 0 ? 'Higher score when time ran out.' : 'Same score when time ran out.')
     : why === 'left' ? 'Your opponent left the match.' : nm(1 - winner) + (VS.online && winner === 1 ? ' topped out.' : ' topped out.')) + '  Wins so far: ' + nm(0) + ' – ' + vsTally[0] + ', ' + nm(1) + ' – ' + vsTally[1] + '.';
@@ -5441,7 +5739,7 @@ function olNotAvailable() {
   const n = $('#olNote'); if (n) { n.textContent = 'Online play works only on the hosted claude.ai version of the game, signed in. It is not available from a downloaded file or GitHub Pages.'; n.style.color = '#FB7185'; }
 }
 function olOpenLobby(host) {
-  if (!ROOM) { olNotAvailable(); return; }
+  if (!theRoom()) { olNotAvailable(); return; }
   vsBuildDom();
   OL.host = host;
   $('#olH').textContent = host ? 'Create a match' : 'Join a match';
@@ -5466,11 +5764,11 @@ async function olJoinRoom(code) {
   await olLeave(false);
   olSetStatus('Connecting…', '');
   try {
-    const r = await ROOM.join('sf-' + code.toLowerCase());
+    const r = await theRoom().join('sf-' + code.toLowerCase());
     OL.room = r; OL.code = code;
     r.presence({ role: OL.host ? 'host' : 'guest', st: 'lobby' }).catch(() => {});
     OL.unsubs.push(r.onPeers(() => olLobbyUpdate()));
-    OL.unsubs.push(r.on('start', (m) => { if (m.sameTab || OL.host) return; const d = m.data || {}; startVs({ online: true, seed: d.seed | 0, limit: clamp(+d.limit || 120000, 30000, 600000) }); }));
+    OL.unsubs.push(r.on('start', (m) => { if (m.sameTab || OL.host) return; const d = m.data || {}; startVs({ online: true, seed: d.seed | 0, limit: clamp(+d.limit || 120000, 30000, 600000), startAt: r.firebase ? +d.at || 0 : 0 }); }));
     OL.unsubs.push(r.on('atk', (m) => {
       if (m.sameTab || !VS || !VS.online || VS.over) return;
       const d = m.data || {}; const n = clamp(d.n | 0, 0, 12); if (!n) return;
@@ -5484,7 +5782,7 @@ async function olJoinRoom(code) {
     }));
     olLobbyUpdate();
   } catch (e) {
-    olSetStatus('Could not connect', 'Check you are signed in and try again.');
+    olSetStatus('Could not connect', DB ? 'Check you are signed in and try again.' : 'Check the internet connection and try again.');
   }
 }
 function olLobbyUpdate() {
@@ -5505,8 +5803,9 @@ function olLobbyUpdate() {
 function olStart() {
   if (!OL.room || !OL.host || !olOpponent()) return;
   const d = { seed: Math.floor(Math.random() * 2147483647), limit: S.vsSec * 1000 };
+  if (OL.room.firebase) d.at = Math.round(srvNow()) + 4500; // both boards start at the same moment
   olEmit('start', d);
-  startVs({ online: true, seed: d.seed, limit: d.limit });
+  startVs({ online: true, seed: d.seed, limit: d.limit, startAt: d.at });
 }
 async function olLeave(full) {
   OL.unsubs.forEach((u) => { try { u(); } catch (e) {} }); OL.unsubs = [];
@@ -5525,7 +5824,7 @@ const encBoard = (b) => b.map((r) => r.map((c) => c || '.').join('')).join('');
 function olSync(dt) {
   const me = VS.players[0].g, them = VS.players[1].g;
   VS.presT += dt;
-  if (VS.presT >= 100 && OL.room) {
+  if (VS.presT >= 100 && OL.room && !VS.timeUp) {
     VS.presT = 0;
     const c = me.cur;
     OL.room.presence({ st: 'play', b: encBoard(me.board), c: c ? [c.type, c.rot, c.x, c.y] : null, s: me.score, l: me.lines, sent: me.stats.sent, h: me.hold, q: me.queue.slice(0, 4).join(''), inc: me.garbageIn.reduce((a, q) => a + q.n, 0), cb: me.combo, ko: !!me.over }).catch(() => {});
@@ -5544,6 +5843,18 @@ function olTimeUp() {
   vsReleaseAll();
   const me = VS.players[0].g;
   if (OL.room) OL.room.presence({ s: me.score, st: 'done' }).catch(() => {});
+  if (OL.room && OL.room.firebase) { // wait for the opponent's final score, then both devices work out the same result
+    const match = VS, t0 = now();
+    const iv = setInterval(() => {
+      if (VS !== match || match.over) { clearInterval(iv); return; }
+      const o = olOpponent(), fin = o && o.presence.st === 'done';
+      if (!fin && now() - t0 < 9000) return;
+      clearInterval(iv); if (fin) match.players[1].g.score = +o.presence.s || 0;
+      const mine = match.players[0].g.score, theirs = match.players[1].g.score;
+      endVs(mine === theirs ? -1 : mine > theirs ? 0 : 1, 'time');
+    }, 200);
+    return;
+  }
   if (OL.host) {
     setTimeout(() => {
       if (!VS || VS.over) return;
@@ -5564,6 +5875,127 @@ function resetPauseUi() {
   $('#pauseH').textContent = 'Paused';
   $('#pause [data-act="restart"]').style.display = ''; $('#pause [data-act="settings"]').style.display = '';
   $('#pause [data-act="resume"]').textContent = 'Resume'; $('#pause [data-act="quit"]').textContent = 'Quit to menu';
+}
+
+/* ---------- online rooms over Firestore ----------
+   Same small interface as the claude.ai room, so the match code works with either.
+   Each player writes one document about once a second and reads the other player's. */
+const FBROOM = {
+  firebase: true,
+  async join(name) {
+    const code = name.replace(/^sf-/, '').toUpperCase(), pid = newKey().slice(0, 8);
+    const subs = {}, peerSubs = [], peers = new Map();
+    let pres = {}, ev = [], seq = 0, dirty = true, busy = false, dead = false, lastW = -1e9, lastR = -1e9, timer = 0, sig = '', only = '', misses = 0;
+    const born = srvNow();
+    const write = async (gone) => { lastW = now(); dirty = false; await fbWrite('rooms/' + code + '-' + pid, { code: fbStr(code), pid: fbStr(pid), d: fbStr(JSON.stringify({ p: pres, ev, gone: !!gone })) }); };
+    const list = () => [...peers.values()].filter((p) => !p.gone && srvNow() - p.at < 14000);
+    const take = (doc) => {
+      const f = doc.fields || {}; const id = f.pid && f.pid.stringValue; if (!id || id === pid) return;
+      let d; try { d = JSON.parse(f.d.stringValue); } catch (e) { return; }
+      const p = peers.get(id) || { id, sameTab: false, seen: 0, presence: {} };
+      p.at = Date.parse(f.at.timestampValue); p.presence = d.p || {}; p.gone = !!d.gone; peers.set(id, p);
+      const fresh = (d.ev || []).filter((x) => x[0] > p.seen);
+      for (const x of fresh) { p.seen = Math.max(p.seen, x[0]); if (x[3] > born - 3000) (subs[x[1]] || []).forEach((cb) => { try { cb({ data: x[2], sameTab: false }); } catch (e) { console.error(e); } }); }
+    };
+    const read = async () => {
+      lastR = now();
+      if (only) { // once paired, read just the opponent's document
+        const r = await fetch(fbUrl('/rooms/' + only)); if (r.ok) take(await r.json());
+        const p = peers.get(only.split('-')[1]); if (!p || p.gone || srvNow() - p.at > 14000) only = '';
+      } else {
+        const rows = await fbPost(':runQuery', { structuredQuery: { from: [{ collectionId: 'rooms' }], where: { fieldFilter: { field: { fieldPath: 'code' }, op: 'EQUAL', value: fbStr(code) } }, limit: 8 } });
+        for (const row of rows) { fbClock(row.readTime); if (row.document) take(row.document); }
+      }
+      const l = list(); if (VS && VS.online && l.length === 1) only = code + '-' + l[0].id;
+    };
+    const step = async () => {
+      if (dead || busy) return; busy = true;
+      const playing = !!(VS && VS.online && !VS.over);
+      const gap = playing ? 1100 : 1500;
+      try {
+        if ((dirty && now() - lastW > (ev.hot ? 350 : gap)) || now() - lastW > 5000) { ev.hot = false; await write(); }
+        if (now() - lastR > gap) await read();
+        misses = 0;
+      } catch (e) { dirty = true; misses++; }
+      busy = false; if (dead) return;
+      const s = list().map((p) => p.id).join(); if (s !== sig) { sig = s; peerSubs.forEach((cb) => cb()); }
+      if (misses > 12 && VS && VS.online && !VS.over) { misses = 0; toastMsg('Connection is weak…'); }
+    };
+    await write(); await read().catch(() => {});
+    timer = setInterval(step, 200);
+    setTimeout(() => peerSubs.forEach((cb) => cb()), 0);
+    return {
+      firebase: true,
+      peers: list,
+      onPeers: (cb) => { peerSubs.push(cb); return () => { const i = peerSubs.indexOf(cb); if (i >= 0) peerSubs.splice(i, 1); }; },
+      on: (t, cb) => { (subs[t] = subs[t] || []).push(cb); return () => { subs[t] = subs[t].filter((x) => x !== cb); }; },
+      async presence(p) { pres = Object.assign({}, pres, p); dirty = true; },
+      async emit(t, data) { ev = ev.concat([[++seq, t, data, Math.round(srvNow())]]).slice(-24); ev.hot = true; dirty = true; },
+      async leave() { if (dead) return; dead = true; clearInterval(timer); try { while (busy) await new Promise((r) => setTimeout(r, 50)); await write(true); } catch (e) {} }
+    };
+  }
+};
+const theRoom = () => ROOM || (DB ? null : FBROOM);
+
+/* ---------- computer opponent ---------- */
+const CPU = {
+  easy: { name: 'Easy', think: 1500, step: 190, noise: 2.6, look: false, hold: false },
+  medium: { name: 'Medium', think: 650, step: 110, noise: 0.7, look: false, hold: true },
+  hard: { name: 'Hard', think: 180, step: 55, noise: 0, look: true, hold: true }
+};
+const CPU_CELLS = {};
+for (const t of ['I', 'O', 'T', 'S', 'Z', 'J', 'L']) CPU_CELLS[t] = [0, 1, 2, 3].slice(0, t === 'O' ? 1 : 4).map((r) => cellsOf(t, r));
+function cpuDrop(b, cells, x) { // straight drop; returns the new board and rows cleared, or null
+  const free = (y) => { for (const [cx, cy] of cells) { const X = x + cx, Y = y + cy; if (X < 0 || X >= W || Y >= H || (Y >= 0 && b[Y][X])) return false; } return true; };
+  let y = 0; if (!free(y)) return null; while (free(y + 1)) y++;
+  const nb = b.map((r) => r.slice()); for (const [cx, cy] of cells) nb[y + cy][x + cx] = 1;
+  const kept = nb.filter((r) => !r.every(Boolean)); const n = H - kept.length;
+  while (kept.length < H) kept.unshift(Array(W).fill(null));
+  return { b: kept, n, top: y };
+}
+function cpuScore(b, n) {
+  let agg = 0, holes = 0, bump = 0, max = 0, prev = -1, cover = 0; const hs = [];
+  for (let x = 0; x < W; x++) {
+    let h = 0; for (let y = 0; y < H; y++) if (b[y][x]) { h = H - y; break; }
+    for (let y = H - h + 1; y < H; y++) if (!b[y][x]) { holes++; }
+    hs.push(h); agg += h; max = Math.max(max, h);
+  }
+  const low = max < 11; // while it is safe, keep the right column open for 4-line clears
+  for (let x = 1; x < (low ? W - 1 : W); x++) bump += Math.abs(hs[x] - hs[x - 1]);
+  if (low && hs[W - 1] > 0) cover = hs[W - 1];
+  const gain = low ? [0, -1.2, -0.4, 0.6, 9][n] : [0, 1.5, 3.5, 6, 10][n];
+  return gain - 0.36 * agg * (low ? 0.5 : 1) - 4.2 * holes - 0.28 * bump - 0.7 * cover - (max > 14 ? (max - 14) * 3 : 0);
+}
+function cpuBest(b, type, next, noise) {
+  let best = null;
+  CPU_CELLS[type].forEach((cells, rot) => {
+    for (let x = -2; x < W; x++) {
+      const d = cpuDrop(b, cells, x); if (!d) continue;
+      let s = cpuScore(d.b, d.n);
+      if (next) { const m = cpuBest(d.b, next, null, 0); s = m ? s * 0.3 + m.s : s - 200; }
+      if (noise) s += (Math.random() - 0.5) * 2 * noise * 2;
+      if (!best || s > best.s) best = { s, rot, x };
+    }
+  });
+  return best;
+}
+function cpuTick(p, dt) {
+  const g = p.g, L = CPU[VS.cpu], a = p.ai; if (!g.cur || g.clearing || g.over) { a.cur = null; return; }
+  if (a.cur !== g.cur) {
+    a.cur = g.cur; a.t = -L.think * (0.7 + Math.random() * 0.6); a.n = 0;
+    a.goal = cpuBest(g.board, g.cur.type, L.look ? g.queue[0] : null, L.noise);
+    if (L.hold && !g.holdUsed) {
+      const ht = g.hold || g.queue[0], o = ht !== g.cur.type && cpuBest(g.board, ht, L.look ? (g.hold ? g.queue[0] : g.queue[1]) : null, L.noise);
+      if (o && (!a.goal || o.s > a.goal.s + 0.5)) { a.goal = o; a.hold = true; }
+    }
+  }
+  a.t += dt; if (a.t < L.step) return; a.t = 0;
+  if (a.hold) { a.hold = false; const goal = a.goal; vsAct(p, 'hold'); a.cur = g.cur; a.goal = goal; a.n = 0; return; }
+  const c = g.cur, goal = a.goal;
+  if (!goal || ++a.n > 24) { vsAct(p, 'hard'); return; }
+  if (c.rot !== goal.rot) { const r = c.rot; vsAct(p, (goal.rot - c.rot + 4) % 4 === 3 ? 'ccw' : 'cw'); if (c.rot === r) a.n += 8; return; }
+  if (c.x !== goal.x) { const prev = G; G = g; const ok = tryMove(goal.x > c.x ? 1 : -1); G = prev; if (!ok) vsAct(p, 'hard'); return; }
+  vsAct(p, 'hard');
 }
 
 /* ---------- QR code ---------- */
@@ -5731,6 +6163,10 @@ setTimeout(() => fbPoll(true), 1500);
 setTimeout(() => fbCleanup(), 8000);
 setInterval(() => { const s = currentScreen(); if (s === 'title' || s === 'leader') fbCleanup(); }, 600000);
 roomInit(0);
+if (CFG) cfgApply();
+setTimeout(() => { cfgPoll(true); fbFlush(); }, 1200);
+// keep a copy of the game on the device so it opens without internet
+if ('serviceWorker' in navigator && (location.hostname.endsWith('.github.io') || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (location.hash === '#display') showLeader(true, false); else show('title');
 requestAnimationFrame(loop);
 </script></body></html>
