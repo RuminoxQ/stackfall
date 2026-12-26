@@ -1,7 +1,7 @@
 {
   "name": "STACKFALL",
   "short_name": "STACKFALL",
-  "description": "Neon block-stacking arcade game by Kiu Kwan Tai",
+  "description": "Layer-cake block stacking game by Kiu Kwan Tai",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
@@ -10,8 +10,8 @@
     "standalone"
   ],
   "orientation": "any",
-  "background_color": "#0B0620",
-  "theme_color": "#0B0620",
+  "background_color": "#FFC629",
+  "theme_color": "#FFC629",
   "icons": [
     {
       "src": "icon-192.png",
