@@ -1,5 +1,5 @@
 /* STACKFALL offline copy: always tries the network first, uses the saved copy when there is no internet */
-const CACHE = 'stackfall-v1';
+const CACHE = 'stackfall-v4';
 const FILES = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const FONTS = 'https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap';
 self.addEventListener('install', (e) => {
