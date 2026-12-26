@@ -39,7 +39,7 @@ You can change every keyboard and controller binding in **Settings → Controls*
 
 ## Features
 
-- **Layer cake look**: inspired by kek lapis Sarawak. The menu is a stack of layers, Hall of Fame scores are layers whose length shows the score, and the title screen board plays itself. The earlier neon look is kept in the branch `neon-v2.1`
+- **Neon arcade look**: glowing blocks, an animated synthwave grid and sunset, a flickering neon logo, confetti and bouncy pop-ups
 - **Rival chase**: while you play, see who you're chasing on today's board and how many points you need to pass them
 - **ON FIRE meter**: clear lines on 6 pieces in a row and every clear scores double points
 - **Badges**: unlock achievements during a game (First STACK!, Stack Master, Back-to-back, On Fire, Spin Doctor, Perfectionist, Line Machine, Six Figures, Survivor, Speed Demon)
